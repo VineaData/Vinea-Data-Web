@@ -45,8 +45,8 @@ export const pasos = [
 export const casos = [
   {
     nombre: 'Sprinters',
-    tag: 'Web con suscripciones',
-    texto: 'Social run club. Registro de socios, planes, agenda de eventos y panel de administración, en uso con socios reales.',
+    tag: 'Inscripciones y cobro de eventos',
+    texto: 'Social run club. Inscripción online a carreras y salidas, cobro de la entrada y panel para gestionar cada evento.',
     url: 'https://sprinters-nu.vercel.app/',
     imagen: '', // TODO: poner captura en /public/casos/sprinters.webp y escribir '/casos/sprinters.webp'
   },
