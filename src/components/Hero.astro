@@ -117,9 +117,9 @@ import Logo from './Logo.astro';
     const N = pA.count;
     const logo = ['U','B','B','B','U','B','U','B','U','B','B','B','O','B','B'];
     const LADO = Math.ceil(Math.sqrt(N - 15));
+    const k0 = narrow ? 0.7 : 1.22;
     const A: number[][] = [], B: number[][] = [];
     for (let i = 0; i < N; i++) {
-      const k0 = narrow ? 0.6 : 1;
       A.push([pA.getX(i) * k0, pA.getY(i) * k0, pA.getZ(i) * k0]);
       const g = narrow ? 0.4 : 0.62;
       if (i < 15) B.push([((i % 5) - 2) * g, (1 - Math.floor(i / 5)) * g, 0.4]);
@@ -167,7 +167,7 @@ import Logo from './Logo.astro';
       const W = canvas.clientWidth, H = canvas.clientHeight;
       const ancho = innerWidth >= 900;
       // Al principio el objeto va a la derecha (o arriba en celular); al ordenarse, se centra.
-      if (ancho) camera.setViewOffset(W, H, -W * 0.2 * (1 - p), 0, W, H);
+      if (ancho) camera.setViewOffset(W, H, -W * 0.2 * (1 - p), H * 0.02 * (1 - p), W, H);
       else camera.setViewOffset(W, H, 0, H * 0.23 * (1 - p), W, H);
       camera.updateProjectionMatrix();
 
@@ -177,12 +177,12 @@ import Logo from './Logo.astro';
 
       for (let i = 0; i < N; i++) {
         v.set(A[i][0], A[i][1], A[i][2]).multiplyScalar(respira).applyMatrix4(mRot);
-        const prof = clamp((v.z + 1.8) / 3.6);
+        const prof = clamp((v.z + 2.6 * k0 / 1.45) / (5.2 * k0 / 1.45));
         // Cada punto sale con un pequeño retraso según su índice: el nudo se desarma, no se teletransporta.
         const pi = ease(clamp(p * 1.35 - (i / N) * 0.35));
         pos.set(v.x + (B[i][0] - v.x) * pi, v.y + (B[i][1] - v.y) * pi, v.z + (B[i][2] - v.z) * pi);
 
-        let s = (0.028 + prof * 0.05);
+        let s = (0.028 + prof * 0.05) * (narrow ? 1.1 : 1.25);
         col.copy(cGris).lerp(cClaro, prof * 0.85);
         if (acento(i)) col.lerp(cU, 0.9);
         if (i < 15) {
@@ -202,8 +202,14 @@ import Logo from './Logo.astro';
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       renderer.render(scene, camera);
       if (primero) { primero = false; canvas.classList.add('listo'); respaldo.classList.add('oculto'); }
-      requestAnimationFrame(frame);
+      if (visible) requestAnimationFrame(frame); else corriendo = false;
     };
+    // Si el inicio no está en pantalla, no se dibuja: no gasta batería ni frena el resto de la página.
+    let visible = true, corriendo = true;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(frame); }
+    }).observe(hero);
     requestAnimationFrame(frame);
   }).catch(() => { canvas.style.display = 'none'; });
 </script>
