@@ -51,7 +51,7 @@
   #gl.listo{opacity:1}
   .respaldo{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:opacity .9s ease}
   .respaldo.oculto{opacity:0}
-  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, color-mix(in srgb, var(--tinta) 85%, transparent) 28%, color-mix(in srgb, var(--tinta) 0%, transparent) 50%)}
+  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--velo,1);background:linear-gradient(90deg, var(--tinta) 0%, color-mix(in srgb, var(--tinta) 85%, transparent) 28%, color-mix(in srgb, var(--tinta) 0%, transparent) 50%)}
   @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, color-mix(in srgb, var(--tinta) 94%, transparent) 34%, color-mix(in srgb, var(--tinta) 0%, transparent) 52%)} }
   .capa{position:absolute;z-index:3;left:0;right:0;padding-left:var(--gutter-l);padding-right:var(--gutter-r);pointer-events:none}
   .capa > div{max-width:1120px;margin:0 auto}
@@ -83,6 +83,8 @@
   const capaInicio = document.getElementById('capaInicio')!;
   const capaFinal = document.getElementById('capaFinal')!;
   const pista = document.getElementById('pista')!;
+  const modoEscena = new URLSearchParams(location.search).get('escena') || 'grilla';
+  const escenario = escena.querySelector<HTMLElement>('.escenario')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -101,6 +103,8 @@
     capaFinal.style.opacity = String(fin);
     capaFinal.style.visibility = fin > 0.02 ? 'visible' : 'hidden';
     pista.style.opacity = String(clamp(1 - pr * 6, 0, 1));
+    // En los modos con historia, el velo se corre mientras la escena es protagonista.
+    if (modoEscena !== 'grilla') escenario.style.setProperty('--velo', String(1 - clamp(pr / 0.4, 0, 1) * (1 - fin)));
   };
   addEventListener('scroll', capas, { passive: true });
   capas();
@@ -139,7 +143,17 @@
       #include <colorspace_fragment>
     }`;
 
-  import('three').then((THREE) => {
+  // Prototipo: ?escena=ruta | ?escena=sim | (nada) = grilla actual.
+  const modo = modoEscena;
+  const cargarLineas = modo === 'ruta'
+    ? Promise.all([
+        import('three/examples/jsm/lines/LineSegments2.js'),
+        import('three/examples/jsm/lines/LineSegmentsGeometry.js'),
+        import('three/examples/jsm/lines/LineMaterial.js'),
+      ])
+    : Promise.resolve(null);
+
+  Promise.all([import('three'), cargarLineas]).then(([THREE, lineas]) => {
     const narrow = innerWidth < 760;
     let renderer: InstanceType<typeof THREE.WebGLRenderer>;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
@@ -170,12 +184,13 @@
     // Colores de marca: gris-punto, linea-hover, uva, brasa.
     const cBase = tok('--gris-punto'), cCresta = tok('--linea-hover'), cApagado = tok('--tinta-3');
     const cHover = tok('--uva'), cU = tok('--uva'), cB = tok('--linea-hover'), cO = tok('--brasa');
-    const items: { x: number; z: number; tipo: string | null; y: number }[] = [];
+    const cTexto2 = tok('--texto-2');
+    const items: { x: number; z: number; c: number; r: number; tipo: string | null; y: number }[] = [];
     const c0 = Math.floor(COLS / 2), r0 = Math.floor(ROWS / 2);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const lc = c - c0 + 2, lr = r - r0 + 1;
       const tipo = lc >= 0 && lc < 5 && lr >= 0 && lr < 3 ? logo[lr][lc] : null;
-      items.push({ x: (c - (COLS - 1) / 2) * GAP, z: (r - (ROWS - 1) / 2) * GAP, tipo, y: 0 });
+      items.push({ x: (c - (COLS - 1) / 2) * GAP, z: (r - (ROWS - 1) / 2) * GAP, c, r, tipo, y: 0 });
     }
 
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), col = new THREE.Color();
@@ -183,6 +198,46 @@
     const mouse = new THREE.Vector2(0, 0), mouseMundo = new THREE.Vector3(99, 0, 99), mouseSuave = new THREE.Vector3(99, 0, 99);
     let hayMouse = false;
     for (let i = 0; i < N; i++) mesh.setColorAt(i, cBase);
+    const idx = (dc: number, dr: number) => {
+      const c = Math.max(0, Math.min(COLS - 1, c0 + dc)), r = Math.max(0, Math.min(ROWS - 1, r0 + dr));
+      return r * COLS + c;
+    };
+
+    // --- Ruta crítica: un mapa de tareas que se dibuja de izquierda a derecha.
+    const fx = narrow ? 0.6 : 0.85;
+    const nodosBase: [number, number][] = [[-11, 0], [-7, -4], [-7, 3], [-3, -5], [-3, 0], [-1, 5], [3, -3], [3, 2], [7, -1], [7, 5], [11, 1]];
+    const nodos = nodosBase.map(([c, r]) => idx(Math.round(c * fx), narrow ? Math.round(r * 1.2) : r));
+    const aristas: [number, number][] = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7], [6, 8], [7, 8], [7, 9], [8, 10], [9, 10]];
+    const critica = new Set(['0-2', '2-4', '4-7', '7-8', '8-10']);
+    const nodoCritico = new Set([0, 2, 4, 7, 8, 10]);
+    const tNodo = (k: number) => (items[nodos[k]].x / ((COLS - 1) * GAP) + 0.5);
+    const esNodo = new Map<number, number>();
+    nodos.forEach((i, k) => esNodo.set(i, k));
+    let linea: any = null, lineaGeo: any = null, lineaMat: any = null;
+    const posLinea = new Float32Array(aristas.length * 6);
+    if (modo === 'ruta' && lineas) {
+      const [{ LineSegments2 }, { LineSegmentsGeometry }, { LineMaterial }] = lineas;
+      lineaGeo = new LineSegmentsGeometry();
+      lineaGeo.setPositions(posLinea);
+      const cols: number[] = [];
+      const cCrit = tok('--uva'), cNorm = tok('--linea-hover');
+      aristas.forEach(([a, b]) => { const cc = critica.has(`${a}-${b}`) ? cCrit : cNorm; cols.push(cc.r, cc.g, cc.b, cc.r, cc.g, cc.b); });
+      lineaGeo.setColors(cols);
+      lineaMat = new LineMaterial({ linewidth: 2, vertexColors: true, transparent: true, worldUnits: false });
+      linea = new LineSegments2(lineaGeo, lineaMat);
+      linea.frustumCulled = false;
+      scene.add(linea);
+    }
+
+    // --- Simulación: los puntos se apilan como un histograma de plazos.
+    const alturas: number[] = [];
+    for (let c = 0; c < COLS; c++) {
+      const u = c / (COLS - 1), m = 0.42, sd = u < m ? 0.17 : 0.26;
+      alturas.push(Math.max(0, Math.round((ROWS - 3) * Math.exp(-((u - m) ** 2) / (2 * sd * sd)))));
+    }
+    const total = alturas.reduce((a, b) => a + b, 0);
+    let acum = 0, c50 = 0, c80 = 0;
+    alturas.forEach((h, c) => { acum += h; if (!c50 && acum >= total * 0.5) c50 = c; if (!c80 && acum >= total * 0.8) c80 = c; });
 
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -202,6 +257,7 @@
 
     let t = 0, ultimo = performance.now(), primero = true;
     const camIni = new THREE.Vector3(0, 8.5, 13), camFin = new THREE.Vector3(0, narrow ? 21 : 12.5, 0.001), mirar = new THREE.Vector3();
+    const camHistoria = narrow ? new THREE.Vector3(0, 24, 4) : new THREE.Vector3(0, 17, 5.5);
 
     const frame = (ahora: number) => {
       const dt = Math.min((ahora - ultimo) / 1000, 0.05);
@@ -210,19 +266,26 @@
       const p = ease(progreso()), ancho = innerWidth >= 900;
 
       // La cámara siempre mira al centro; para dejar lugar al texto se corre la imagen, no la cámara.
-      camera.position.lerpVectors(camIni, camFin, p);
+      const pr = progreso();
+      const historia = modo === 'grilla' ? 0 : ease(clamp(pr / 0.5, 0, 1));
+      const pl = modo === 'grilla' ? p : ease(clamp((pr - 0.6) / 0.35, 0, 1));
+      if (modo === 'grilla') camera.position.lerpVectors(camIni, camFin, p);
+      else camera.position.lerpVectors(camIni, camHistoria, historia).lerp(camFin, pl);
+      const libre = modo === 'grilla' ? 1 : 1 - historia * (1 - pl);
       if (!reduce) { camera.position.x += mouse.x * 0.6 * (1 - p); camera.position.y += mouse.y * 0.4 * (1 - p); }
       camera.lookAt(mirar);
-      camera.fov = 40 - p * 8;
+      camera.fov = modo === 'grilla' ? 40 - p * 8 : 40 - pl * 8;
       const W = canvas.clientWidth, H = canvas.clientHeight;
-      if (ancho) camera.setViewOffset(W, H, -W * 0.24, 0, W, H);
-      else camera.setViewOffset(W, H, 0, H * (0.21 - p * 0.03), W, H);
+      if (lineaMat) lineaMat.resolution.set(W, H);
+      if (ancho) camera.setViewOffset(W, H, -W * 0.24 * libre, 0, W, H);
+      else camera.setViewOffset(W, H, 0, H * (0.21 - p * 0.03) * libre, W, H);
       camera.updateProjectionMatrix();
 
       if (hayMouse) { ray.setFromCamera(mouse, camera); if (ray.ray.intersectPlane(plano, hit)) mouseMundo.copy(hit); }
       mouseSuave.lerp(mouseMundo, 0.12);
 
-      const fuerzaOla = 1 - p, fuerzaMouse = reduce ? 0 : 1 - p;
+      const fuerzaOla = (1 - p) * (1 - historia * 0.8), fuerzaMouse = reduce ? 0 : (1 - p) * (1 - historia);
+      const frente = historia * 1.15;
       for (let i = 0; i < N; i++) {
         const it = items[i];
         const d = Math.sqrt(it.x * it.x + it.z * it.z);
@@ -231,14 +294,41 @@
         const dx = it.x - mouseSuave.x, dz = it.z - mouseSuave.z;
         const cerca = Math.exp(-(dx * dx + dz * dz) / 3.2);
         y += cerca * 0.9 * fuerzaMouse;
-        let s = 1;
+
+        // Estado de la "historia" de cada modo.
+        let sH = 1;
+        col.copy(cBase).lerp(cCresta, Math.max(0, ola) * 0.55 * fuerzaOla);
+        if (fuerzaMouse > 0) col.lerp(cHover, cerca * 0.55 * fuerzaMouse);
+        if (modo === 'ruta') {
+          const k = esNodo.get(i);
+          if (k !== undefined) {
+            const a = clamp((frente - tNodo(k)) * 8, 0, 1);
+            sH = 1 + a * 0.9;
+            col.lerp(nodoCritico.has(k) ? cU : cTexto2, a);
+          } else {
+            sH = 1 - historia * 0.25;
+            col.lerp(cApagado, historia * 0.5);
+          }
+        } else if (modo === 'sim') {
+          const u = it.c / (COLS - 1), rango = ROWS - 1 - it.r;
+          const crece = clamp(historia * 1.6 - u * 0.6, 0, 1);
+          const dentro = rango < alturas[it.c] * crece;
+          const tope = rango === alturas[it.c] - 1 && it.c === c80;
+          const a = dentro ? 1 : 0;
+          sH = 1 + (a * 0.25 - (1 - a) * 0.45) * historia;
+          const cCol = tope ? cO : it.c <= c50 ? cTexto2 : it.c <= c80 ? cU : cCresta;
+          if (dentro) col.lerp(cCol, historia); else col.lerp(cApagado, historia);
+          if (dentro) y += (1 - crece) * 1.5;
+        }
+
+        // Cierre: todo se ordena en el logo.
+        let s = sH;
         if (it.tipo) {
-          y += p * 0.7; s = 1 + p * (narrow ? 0.9 : 1.15);
-          col.copy(cBase).lerp(it.tipo === 'U' ? cU : it.tipo === 'O' ? cO : cB, p);
+          y += pl * 0.7; s = sH + (1 + (narrow ? 0.9 : 1.15) - sH) * pl;
+          col.lerp(it.tipo === 'U' ? cU : it.tipo === 'O' ? cO : cB, pl);
         } else {
-          s = 1 - p * 0.5;
-          col.copy(cBase).lerp(cCresta, Math.max(0, ola) * 0.55 * fuerzaOla).lerp(cApagado, p);
-          if (fuerzaMouse > 0) col.lerp(cHover, cerca * 0.55 * fuerzaMouse);
+          s = sH + (0.5 - sH) * pl;
+          col.lerp(cApagado, pl);
         }
         it.y += (y - it.y) * 0.18;
         pos.set(it.x, it.y, it.z);
@@ -246,6 +336,20 @@
         m4.compose(pos, q, esc);
         mesh.setMatrixAt(i, m4);
         mesh.setColorAt(i, col);
+      }
+      if (linea) {
+        aristas.forEach(([a, b], e) => {
+          const A = items[nodos[a]], B = items[nodos[b]];
+          const ta = tNodo(a), tb = tNodo(b);
+          const f = clamp((frente - ta) / Math.max(0.01, tb - ta), 0, 1);
+          const o = e * 6;
+          if (f < 0.01) { posLinea.fill(-100, o, o + 6); return; }
+          posLinea[o] = A.x; posLinea[o + 1] = A.y - 0.06; posLinea[o + 2] = A.z;
+          posLinea[o + 3] = A.x + (B.x - A.x) * f; posLinea[o + 4] = A.y + (B.y - A.y) * f - 0.06; posLinea[o + 5] = A.z + (B.z - A.z) * f;
+        });
+        lineaGeo.setPositions(posLinea);
+        lineaMat.opacity = 1 - pl;
+        linea.visible = pl < 0.99;
       }
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
