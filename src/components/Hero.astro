@@ -5,7 +5,7 @@
     <svg class="respaldo" id="respaldo" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="grillaPuntos" width="36" height="36" patternUnits="userSpaceOnUse">
-          <circle cx="18" cy="18" r="4" fill="#3A3541" />
+          <circle cx="18" cy="18" r="4" style="fill:var(--gris-punto)" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#grillaPuntos)" />
@@ -51,8 +51,8 @@
   #gl.listo{opacity:1}
   .respaldo{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:opacity .9s ease}
   .respaldo.oculto{opacity:0}
-  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, rgba(27,22,34,.85) 28%, rgba(27,22,34,0) 50%)}
-  @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, rgba(27,22,34,.94) 34%, rgba(27,22,34,0) 52%)} }
+  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, color-mix(in srgb, var(--tinta) 85%, transparent) 28%, color-mix(in srgb, var(--tinta) 0%, transparent) 50%)}
+  @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, color-mix(in srgb, var(--tinta) 94%, transparent) 34%, color-mix(in srgb, var(--tinta) 0%, transparent) 52%)} }
   .capa{position:absolute;z-index:3;left:0;right:0;padding-left:var(--gutter-l);padding-right:var(--gutter-r);pointer-events:none}
   .capa > div{max-width:1120px;margin:0 auto}
   .contenido{max-width:540px;pointer-events:auto}
@@ -145,7 +145,11 @@
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
     catch { canvas.style.display = 'none'; return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x1b1622, 1);
+    // Los colores salen de los tokens de global.css: cambiar la paleta ahí cambia la escena.
+    const css = getComputedStyle(document.documentElement);
+    const tok = (n: string) => new THREE.Color(css.getPropertyValue(n).trim());
+    const cFondo = tok('--tinta');
+    renderer.setClearColor(cFondo, 1);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -156,7 +160,7 @@
       vertexShader: VERT,
       fragmentShader: FRAG,
       transparent: true,
-      uniforms: { uFondo: { value: new THREE.Color(0x1b1622) }, uNear: { value: narrow ? 22 : 12 }, uFar: { value: narrow ? 40 : 30 } },
+      uniforms: { uFondo: { value: cFondo }, uNear: { value: narrow ? 22 : 12 }, uFar: { value: narrow ? 40 : 30 } },
     });
     const mesh = new THREE.InstancedMesh(geo, mat, N);
     mesh.frustumCulled = false;
@@ -164,8 +168,8 @@
 
     const logo = [['U','B','B','B','U'], ['B','U','B','U','B'], ['B','B','O','B','B']];
     // Colores de marca: gris-punto, linea-hover, uva, brasa.
-    const cBase = new THREE.Color(0x3a3541), cCresta = new THREE.Color(0x5a4a70), cApagado = new THREE.Color(0x2a2432);
-    const cHover = new THREE.Color(0xb48af0), cU = new THREE.Color(0xb48af0), cB = new THREE.Color(0x4a4352), cO = new THREE.Color(0xff8a3d);
+    const cBase = tok('--gris-punto'), cCresta = tok('--linea-hover'), cApagado = tok('--tinta-3');
+    const cHover = tok('--uva'), cU = tok('--uva'), cB = tok('--linea-hover'), cO = tok('--brasa');
     const items: { x: number; z: number; tipo: string | null; y: number }[] = [];
     const c0 = Math.floor(COLS / 2), r0 = Math.floor(ROWS / 2);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
