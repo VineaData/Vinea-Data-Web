@@ -50,14 +50,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* Tipografía de secciones */
 .ceja{font:500 13px var(--mono);letter-spacing:1.6px;color:var(--texto-2);margin:0 0 18px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
 .ceja::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brasa)}
-h1{margin:0;font-size:clamp(40px,5.6vw,72px);line-height:1.03;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
-h2{margin:0;font-size:clamp(32px,3.8vw,52px);line-height:1.06;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
+h1{margin:0;font-size:clamp(40px,5.6vw,76px);line-height:1;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+h2{margin:0;font-size:clamp(32px,3.8vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
 .acento{color:var(--uva)}
 .lead{margin:18px 0 0;color:var(--texto-2);font-size:19px;line-height:1.6;max-width:620px}
 
 /* Bandas */
 .banda{padding-block:112px;padding-left:var(--gutter-l);padding-right:var(--gutter-r);position:relative;z-index:4;background:var(--tinta)}
-.banda.alt{background:var(--tinta-2)}
+.banda.alt{background:var(--tinta-2);border-block:1px solid var(--linea)}
 .banda > div{max-width:1120px;margin:0 auto}
 .cabeza{margin-bottom:56px}
 

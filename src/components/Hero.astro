@@ -2,6 +2,14 @@
 ---
 <section class="escena" id="inicio" aria-label="Inicio">
   <div class="escenario">
+    <svg class="respaldo" id="respaldo" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="grillaPuntos" width="36" height="36" patternUnits="userSpaceOnUse">
+          <circle cx="18" cy="18" r="4" fill="#3A3541" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grillaPuntos)" />
+    </svg>
     <canvas id="gl" aria-hidden="true"></canvas>
 
     <div class="capa inicio" id="capaInicio"><div><div class="contenido">
@@ -39,9 +47,12 @@
 <style>
   .escena{position:relative;height:300vh}
   .escenario{position:sticky;top:env(safe-area-inset-top,0px);height:100svh;overflow:hidden;background:var(--tinta)}
-  #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, rgba(27,22,34,.85) 30%, rgba(27,22,34,0) 58%)}
-  @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, rgba(27,22,34,.9) 40%, rgba(27,22,34,0) 70%)} }
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+  #gl.listo{opacity:1}
+  .respaldo{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:opacity .9s ease}
+  .respaldo.oculto{opacity:0}
+  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, rgba(27,22,34,.85) 28%, rgba(27,22,34,0) 50%)}
+  @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, rgba(27,22,34,.94) 34%, rgba(27,22,34,0) 52%)} }
   .capa{position:absolute;z-index:3;left:0;right:0;padding-left:var(--gutter-l);padding-right:var(--gutter-r);pointer-events:none}
   .capa > div{max-width:1120px;margin:0 auto}
   .contenido{max-width:540px;pointer-events:auto}
@@ -51,17 +62,21 @@
   .pista{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:1.4px;color:var(--texto-2);text-transform:uppercase}
   .pista svg{width:18px;height:18px;animation:baja 1.8s ease-in-out infinite}
   @keyframes baja{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  .acciones.sube{display:flex}
   .sube{display:inline-block;animation:sube .9s cubic-bezier(.2,.7,.2,1) both}
   @keyframes sube{from{transform:translateY(.35em);opacity:.25}to{transform:none;opacity:1}}
   @media (max-width:760px){
     .inicio{top:auto;transform:none;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
     .final{top:auto;transform:none;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
     .contenido{max-width:none}
+    .ceja{font-size:12px;letter-spacing:1.2px}
+    .acciones .btn{flex:1 1 100%}
+    .pista{display:none}
   }
 </style>
 
 <script>
-  // Escena 3D: viñedo de esferas que se ordena en el logo al scrollear.
+  // Escena 3D: viñedo de puntos que se ordena en el logo al scrollear.
   // Three.js se carga aparte para no frenar la primera pintura.
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
   const escena = document.getElementById('inicio')!;
@@ -90,31 +105,67 @@
   addEventListener('scroll', capas, { passive: true });
   capas();
 
+  const respaldo = document.getElementById('respaldo')!;
+  const mostrar3D = () => { canvas.classList.add('listo'); respaldo.classList.add('oculto'); };
+
+  // Cada punto es un disco dibujado en el shader, con borde suavizado por píxel:
+  // queda perfectamente redondo y nítido a cualquier tamaño y resolución.
+  const VERT = /* glsl */ `
+    uniform float uNear;
+    uniform float uFar;
+    varying vec2 vUv;
+    varying vec3 vColor;
+    varying float vNiebla;
+    void main() {
+      vUv = uv - 0.5;
+      vec4 centro = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float escala = length(instanceMatrix[0].xyz);
+      centro.xy += position.xy * escala;
+      vColor = instanceColor;
+      vNiebla = smoothstep(uNear, uFar, -centro.z);
+      gl_Position = projectionMatrix * centro;
+    }`;
+  const FRAG = /* glsl */ `
+    uniform vec3 uFondo;
+    varying vec2 vUv;
+    varying vec3 vColor;
+    varying float vNiebla;
+    void main() {
+      float d = length(vUv);
+      float aa = fwidth(d) * 1.2;
+      float a = 1.0 - smoothstep(0.5 - aa, 0.5, d);
+      if (a <= 0.0) discard;
+      gl_FragColor = vec4(mix(vColor, uFondo, vNiebla), a);
+      #include <colorspace_fragment>
+    }`;
+
   import('three').then((THREE) => {
     const narrow = innerWidth < 760;
     let renderer: InstanceType<typeof THREE.WebGLRenderer>;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
     catch { canvas.style.display = 'none'; return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, narrow ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setClearColor(0x1b1622, 1);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x1b1622, 14, 34);
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-    scene.add(new THREE.AmbientLight(0xffffff, 2.8));
-    const sol = new THREE.DirectionalLight(0xffffff, 1.7);
-    sol.position.set(-4, 14, 6);
-    scene.add(sol);
 
-    const COLS = narrow ? 15 : 27, ROWS = narrow ? 13 : 17, GAP = 0.9, N = COLS * ROWS;
-    const geo = new THREE.SphereGeometry(0.2, narrow ? 12 : 18, narrow ? 10 : 14);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
+    const COLS = narrow ? 15 : 27, ROWS = narrow ? 15 : 17, GAP = 0.9, N = COLS * ROWS;
+    const geo = new THREE.PlaneGeometry(0.36, 0.36);
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      transparent: true,
+      uniforms: { uFondo: { value: new THREE.Color(0x1b1622) }, uNear: { value: narrow ? 22 : 12 }, uFar: { value: narrow ? 40 : 30 } },
+    });
     const mesh = new THREE.InstancedMesh(geo, mat, N);
+    mesh.frustumCulled = false;
     scene.add(mesh);
 
     const logo = [['U','B','B','B','U'], ['B','U','B','U','B'], ['B','B','O','B','B']];
-    const cBase = new THREE.Color(0x3a3640), cApagado = new THREE.Color(0x26232b), cHover = new THREE.Color(0x6e6976);
-    const cU = new THREE.Color(0xb48af0), cB = new THREE.Color(0x3a3541), cO = new THREE.Color(0xff8a3d);
+    // Colores de marca: gris-punto, linea-hover, uva, brasa.
+    const cBase = new THREE.Color(0x3a3541), cCresta = new THREE.Color(0x5a4a70), cApagado = new THREE.Color(0x2a2432);
+    const cHover = new THREE.Color(0xb48af0), cU = new THREE.Color(0xb48af0), cB = new THREE.Color(0x4a4352), cO = new THREE.Color(0xff8a3d);
     const items: { x: number; z: number; tipo: string | null; y: number }[] = [];
     const c0 = Math.floor(COLS / 2), r0 = Math.floor(ROWS / 2);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -127,6 +178,7 @@
     const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
     const mouse = new THREE.Vector2(0, 0), mouseMundo = new THREE.Vector3(99, 0, 99), mouseSuave = new THREE.Vector3(99, 0, 99);
     let hayMouse = false;
+    for (let i = 0; i < N; i++) mesh.setColorAt(i, cBase);
 
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -137,14 +189,15 @@
     addEventListener('resize', resize);
     resize();
     addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       hayMouse = true;
     });
 
-    let t = 0, ultimo = performance.now();
-    const camIni = new THREE.Vector3(0, 8.5, 13), camFin = new THREE.Vector3(0, 12.5, 0.001), mirar = new THREE.Vector3();
+    let t = 0, ultimo = performance.now(), primero = true;
+    const camIni = new THREE.Vector3(0, 8.5, 13), camFin = new THREE.Vector3(0, narrow ? 21 : 12.5, 0.001), mirar = new THREE.Vector3();
 
     const frame = (ahora: number) => {
       const dt = Math.min((ahora - ultimo) / 1000, 0.05);
@@ -159,7 +212,7 @@
       camera.fov = 40 - p * 8;
       const W = canvas.clientWidth, H = canvas.clientHeight;
       if (ancho) camera.setViewOffset(W, H, -W * 0.24, 0, W, H);
-      else camera.setViewOffset(W, H, 0, H * 0.16, W, H);
+      else camera.setViewOffset(W, H, 0, H * (0.21 - p * 0.03), W, H);
       camera.updateProjectionMatrix();
 
       if (hayMouse) { ray.setFromCamera(mouse, camera); if (ray.ray.intersectPlane(plano, hit)) mouseMundo.copy(hit); }
@@ -169,17 +222,19 @@
       for (let i = 0; i < N; i++) {
         const it = items[i];
         const d = Math.sqrt(it.x * it.x + it.z * it.z);
-        let y = Math.sin(d * 0.55 - t * 1.3) * 0.18 * fuerzaOla;
+        const ola = Math.sin(d * 0.55 - t * 1.3);
+        let y = ola * 0.18 * fuerzaOla;
         const dx = it.x - mouseSuave.x, dz = it.z - mouseSuave.z;
-        y += Math.exp(-(dx * dx + dz * dz) / 3.2) * 0.9 * fuerzaMouse;
+        const cerca = Math.exp(-(dx * dx + dz * dz) / 3.2);
+        y += cerca * 0.9 * fuerzaMouse;
         let s = 1;
         if (it.tipo) {
-          y += p * 0.7; s = 1 + p * 0.85;
+          y += p * 0.7; s = 1 + p * (narrow ? 0.9 : 1.15);
           col.copy(cBase).lerp(it.tipo === 'U' ? cU : it.tipo === 'O' ? cO : cB, p);
         } else {
-          s = 1 - p * 0.45;
-          col.copy(cBase).lerp(cApagado, p);
-          if (fuerzaMouse > 0) col.lerp(cHover, Math.exp(-(dx * dx + dz * dz) / 2.2) * 0.7 * fuerzaMouse);
+          s = 1 - p * 0.5;
+          col.copy(cBase).lerp(cCresta, Math.max(0, ola) * 0.55 * fuerzaOla).lerp(cApagado, p);
+          if (fuerzaMouse > 0) col.lerp(cHover, cerca * 0.55 * fuerzaMouse);
         }
         it.y += (y - it.y) * 0.18;
         pos.set(it.x, it.y, it.z);
@@ -191,6 +246,7 @@
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       renderer.render(scene, camera);
+      if (primero) { primero = false; mostrar3D(); }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

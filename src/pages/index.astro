@@ -9,7 +9,8 @@ import Casos from '../components/Casos.astro';
 import Equipo from '../components/Equipo.astro';
 import Contacto from '../components/Contacto.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
-import { contacto } from '../data/site';
+import { contacto, whatsappUrl } from '../data/site';
+import Logo from '../components/Logo.astro';
 ---
 <Base>
   <Header />
@@ -23,16 +24,40 @@ import { contacto } from '../data/site';
     <Contacto />
   </main>
   <footer class="pie">
-    <div>
-      <span class="wm"><b>vinea</b><s></s><em>data</em></span>
-      <span>{contacto.ciudad} · © {new Date().getFullYear()}</span>
+    <div class="pie-top">
+      <div class="pie-marca">
+        <span class="wm-fila"><Logo /><span class="wm"><b>vinea</b><s></s><em>data</em></span></span>
+        <p>Software a medida para empresas de Mendoza, presupuestado con datos.</p>
+      </div>
+      <nav class="pie-nav" aria-label="Pie de página">
+        <a href="#servicios">Servicios</a>
+        <a href="#proceso">Cómo trabajamos</a>
+        <a href="#casos">Casos</a>
+        <a href="#nosotros">Quiénes somos</a>
+      </nav>
+      <div class="pie-nav">
+        <a href={whatsappUrl} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={`mailto:${contacto.email}`}>{contacto.email}</a>
+      </div>
+    </div>
+    <div class="pie-bajo">
+      <span>{contacto.ciudad}</span>
+      <span>© {new Date().getFullYear()} VineaData</span>
     </div>
   </footer>
   <WhatsAppFlotante />
 </Base>
 
 <style>
-  .pie{position:relative;z-index:4;background:var(--tinta);border-top:1px solid var(--linea);padding-block:32px calc(32px + env(safe-area-inset-bottom,0px));padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
-  .pie > div{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font:500 13px var(--mono);color:var(--texto-2)}
-  .pie .wm{font:18px var(--display);color:var(--texto)}
+  .pie{position:relative;z-index:4;background:var(--tinta);border-top:1px solid var(--linea);padding-block:56px calc(32px + env(safe-area-inset-bottom,0px));padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+  .pie > div{max-width:1120px;margin:0 auto}
+  .pie-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:40px;padding-bottom:40px;border-bottom:1px solid var(--linea)}
+  .wm-fila{display:flex;align-items:center;gap:12px}
+  .pie .wm{font:22px var(--display);letter-spacing:-.5px;color:var(--texto)}
+  .pie-marca p{margin:16px 0 0;color:var(--texto-2);line-height:1.6;max-width:340px}
+  .pie-nav{display:flex;flex-direction:column;gap:4px}
+  .pie-nav a{color:var(--texto-2);text-decoration:none;font-size:15px;padding:6px 0;overflow-wrap:anywhere}
+  .pie-nav a:hover{color:var(--texto)}
+  .pie-bajo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;font:500 13px var(--mono);color:var(--texto-2)}
+  @media (max-width:760px){ .pie-top{grid-template-columns:minmax(0,1fr);gap:28px} .pie{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} }
 </style>

@@ -27,7 +27,12 @@ import Logo from './Logo.astro';
   .link::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:var(--uva);transform:scaleX(0);transform-origin:left;transition:transform .25s}
   .link:hover{color:var(--texto)}
   .link:hover::after{transform:scaleX(1)}
-  @media (max-width:760px){ .link{display:none} }
+  @media (max-width:760px){
+    .link{display:none}
+    .marca{font-size:19px;gap:10px}
+    .nav .btn{height:40px;padding:0 14px;font-size:14px}
+  }
+  @media (max-width:380px){ .marca :global(.puntos){display:none} }
 </style>
 
 <script>
