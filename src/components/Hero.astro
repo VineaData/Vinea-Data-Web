@@ -1,74 +1,209 @@
 ---
+import Logo from './Logo.astro';
 ---
 <section class="hero" id="inicio" aria-label="Inicio">
   <div class="escenario">
-    <div class="arriba">
-      <p class="ceja">Software a medida · Mendoza</p>
-      <span class="indice" aria-hidden="true">(Bajá)</span>
-    </div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="respaldo" id="respaldo" aria-hidden="true"><Logo /></div>
 
-    <h1 class="titular" aria-label="Software que trabaja solo">
-      <span class="fila f1" aria-hidden="true"><span>Software</span></span>
-      <span class="fila f2" aria-hidden="true"><span><em>que</em> trabaja</span></span>
-      <span class="fila f3" aria-hidden="true"><span>solo<i class="punto"></i></span></span>
-    </h1>
-
-    <div class="abajo">
-      <p class="bajada">Ordenamos tus procesos y los convertimos en sistemas que cobran, avisan y llevan el stock por vos. Precio cerrado, entregado en semanas.</p>
-      <div class="acciones">
-        <a class="btn btn-1" href="#contacto">Pedí tu presupuesto
-          <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-2" href="#casos">Ver casos</a>
+    <div class="capa">
+      <div class="texto" id="texto">
+        <p class="ceja">Software a medida · Mendoza</p>
+        <h1><span class="sube">Software que</span> <span class="sube" style="animation-delay:.1s">trabaja <span class="acento">solo.</span></span></h1>
+        <p class="bajada sube" style="animation-delay:.25s">Ordenamos tus procesos y los convertimos en sistemas que cobran, avisan y llevan el stock por vos. Precio cerrado, entregado en semanas.</p>
+        <div class="acciones sube" style="animation-delay:.4s">
+          <a class="btn btn-1" href="#contacto">Pedí tu presupuesto
+            <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-2" href="#casos">Ver casos</a>
+        </div>
       </div>
+      <p class="pista" id="pista" aria-hidden="true">(Bajá)</p>
     </div>
   </div>
 </section>
 
 <style>
-  .hero{position:relative;background:var(--tinta);overflow:hidden;--p:0}
-  .escenario{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:112px var(--gutter-r) 48px var(--gutter-l)}
-  .arriba,.abajo{max-width:1120px;width:100%;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
-  .arriba .ceja{margin:0}
-  .indice{font:500 13px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--texto-2)}
-  .abajo{border-top:1px solid var(--linea);padding-top:28px}
-  .bajada{margin:0;max-width:460px;color:var(--texto-2);font-size:clamp(17px,1.4vw,19px);line-height:1.55}
-
-  /* Titular a todo el ancho. Cada fila se corre en sentido contrario al bajar. */
-  .titular{margin:0;font-size:clamp(52px,15.5vw,250px);line-height:.84;font-weight:700;letter-spacing:-.045em;text-transform:uppercase;text-wrap:nowrap}
-  .fila{display:block;white-space:nowrap}
-  .fila > span{display:inline-block;will-change:transform;animation:entra 1.1s cubic-bezier(.16,.84,.24,1) both}
-  .f1 > span{padding-left:2vw;transform:translateX(calc(var(--p) * -14vw))}
-  .f2{text-align:right}
-  .f2 > span{padding-right:2vw;transform:translateX(calc(var(--p) * 12vw));animation-delay:.08s}
-  .f3 > span{padding-left:14vw;transform:translateX(calc(var(--p) * -8vw));animation-delay:.16s}
-  .f2 em{font-style:normal;font-weight:300;color:var(--texto-2)}
-  .f3{color:var(--uva)}
-  .punto{display:inline-block;width:.16em;height:.16em;border-radius:50%;background:var(--brasa);margin-left:.04em}
-  @keyframes entra{from{clip-path:inset(0 0 100% 0);translate:0 .3em}to{clip-path:inset(0 0 -10% 0);translate:0 0}}
-
+  .hero{position:relative;height:200vh;background:var(--tinta)}
+  .escenario{position:sticky;top:0;height:100svh;overflow:hidden}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+  #gl.listo{opacity:1}
+  .respaldo{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:12vw;transition:opacity .8s}
+  .respaldo :global(.puntos){transform:scale(7);transform-origin:center}
+  .respaldo.oculto{opacity:0}
+  .capa{position:absolute;inset:0;z-index:2;pointer-events:none;padding:0 var(--gutter-r) 0 var(--gutter-l);display:flex;align-items:flex-end}
+  .texto{max-width:1120px;width:100%;margin:0 auto;padding-bottom:clamp(40px,9vh,96px);pointer-events:auto}
+  h1{font-size:clamp(40px,4.8vw,68px);max-width:560px}
+  h1 .sube{display:inline-block}
+  .bajada{margin:20px 0 28px;font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:var(--texto-2);max-width:420px}
+  .acciones.sube{display:flex}
+  .sube{animation:sube .9s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes sube{from{transform:translateY(.35em);opacity:.25}to{transform:none;opacity:1}}
+  .pista{position:absolute;right:var(--gutter-r);bottom:clamp(40px,9vh,96px);margin:0;font:500 13px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--texto-2)}
   @media (max-width:760px){
-    .escenario{padding-top:100px;justify-content:center;gap:48px}
-    .titular{font-size:clamp(44px,15.5vw,120px);line-height:.88}
-    .f3 > span{padding-left:6vw}
-    .indice{display:none}
-    .acciones{width:100%}
+    .texto{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+    .ceja{font-size:12px;letter-spacing:1.2px}
     .acciones .btn{flex:1 1 100%}
+    .pista{display:none}
+    .respaldo{justify-content:center;align-items:flex-start;padding:22vh 0 0}
+    .respaldo :global(.puntos){transform:scale(5)}
   }
-  @media (prefers-reduced-motion: reduce){ .hero{--p:0 !important} }
 </style>
 
 <script>
+  // Un nudo de puntos nítidos que gira; al bajar, se desarma y se ordena en el logo.
+  const canvas = document.getElementById('gl') as HTMLCanvasElement;
   const hero = document.getElementById('inicio')!;
+  const texto = document.getElementById('texto')!;
+  const pista = document.getElementById('pista')!;
+  const respaldo = document.getElementById('respaldo')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduce) {
-    let pedido = false;
-    const pintar = () => {
-      pedido = false;
-      const r = hero.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, -r.top / r.height));
-      hero.style.setProperty('--p', p.toFixed(4));
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const progreso = () => {
+    const total = hero.offsetHeight - innerHeight;
+    return total > 0 ? clamp(-hero.getBoundingClientRect().top / total) : 0;
+  };
+  const capas = () => {
+    const pr = progreso();
+    texto.style.opacity = String(clamp(1 - pr * 2.2));
+    texto.style.visibility = pr > 0.46 ? 'hidden' : 'visible';
+    pista.style.opacity = String(clamp(1 - pr * 5));
+  };
+  addEventListener('scroll', capas, { passive: true });
+  capas();
+
+  const VERT = /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vColor;
+    void main() {
+      vUv = uv - 0.5;
+      vec4 centro = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      centro.xy += position.xy * length(instanceMatrix[0].xyz);
+      vColor = instanceColor;
+      gl_Position = projectionMatrix * centro;
+    }`;
+  const FRAG = /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vColor;
+    void main() {
+      float d = length(vUv);
+      float aa = fwidth(d) * 1.2;
+      float a = 1.0 - smoothstep(0.5 - aa, 0.5, d);
+      if (a <= 0.0) discard;
+      gl_FragColor = vec4(vColor, a);
+      #include <colorspace_fragment>
+    }`;
+
+  import('three').then((THREE) => {
+    const narrow = innerWidth < 760;
+    let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+    catch { canvas.style.display = 'none'; return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const css = getComputedStyle(document.documentElement);
+    const tok = (n: string) => new THREE.Color(css.getPropertyValue(n).trim());
+    const cFondo = tok('--tinta');
+    renderer.setClearColor(cFondo, 1);
+    const cGris = tok('--gris-punto'), cLinea = tok('--linea-hover'), cClaro = tok('--texto-2');
+    const cU = tok('--uva'), cO = tok('--brasa');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0, 9);
+
+    // Forma A: los vértices de un nudo. Forma B: el logo (15 puntos) y una grilla tenue detrás.
+    const nudo = new THREE.TorusKnotGeometry(1.35, 0.46, narrow ? 140 : 200, 6, 2, 3);
+    const pA = nudo.getAttribute('position');
+    const N = pA.count;
+    const logo = ['U','B','B','B','U','B','U','B','U','B','B','B','O','B','B'];
+    const LADO = Math.ceil(Math.sqrt(N - 15));
+    const A: number[][] = [], B: number[][] = [];
+    for (let i = 0; i < N; i++) {
+      const k0 = narrow ? 0.6 : 1;
+      A.push([pA.getX(i) * k0, pA.getY(i) * k0, pA.getZ(i) * k0]);
+      const g = narrow ? 0.4 : 0.62;
+      if (i < 15) B.push([((i % 5) - 2) * g, (1 - Math.floor(i / 5)) * g, 0.4]);
+      else {
+        const k = i - 15;
+        B.push([((k % LADO) - LADO / 2) * 0.3, (Math.floor(k / LADO) - LADO / 2) * 0.3, -1.2]);
+      }
+    }
+    // Un punto violeta cada tanto, para que el nudo tenga destellos de marca.
+    const acento = (i: number) => i >= 15 && i % 29 === 0;
+
+    const geo = new THREE.PlaneGeometry(1, 1);
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true });
+    const mesh = new THREE.InstancedMesh(geo, mat, N);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    for (let i = 0; i < N; i++) mesh.setColorAt(i, cGris);
+
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
     };
-    addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } }, { passive: true });
-    pintar();
-  }
+    addEventListener('resize', resize);
+    resize();
+    const mouse = new THREE.Vector2(), suave = new THREE.Vector2();
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+    });
+
+    const rot = new THREE.Euler(), mRot = new THREE.Matrix4(), v = new THREE.Vector3();
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), col = new THREE.Color();
+    let t = 0, ultimo = performance.now(), primero = true;
+
+    const frame = (ahora: number) => {
+      const dt = Math.min((ahora - ultimo) / 1000, 0.05);
+      ultimo = ahora;
+      if (!reduce) t += dt;
+      const pr = progreso();
+      const p = ease(clamp((pr - 0.12) / 0.7));
+      suave.lerp(mouse, 0.05);
+
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      const ancho = innerWidth >= 900;
+      // Al principio el objeto va a la derecha (o arriba en celular); al ordenarse, se centra.
+      if (ancho) camera.setViewOffset(W, H, -W * 0.2 * (1 - p), 0, W, H);
+      else camera.setViewOffset(W, H, 0, H * 0.23 * (1 - p), W, H);
+      camera.updateProjectionMatrix();
+
+      rot.set(t * 0.18 + suave.y * 0.35, t * 0.26 + suave.x * 0.5, t * 0.07);
+      mRot.makeRotationFromEuler(rot);
+      const respira = 1 + Math.sin(t * 0.9) * 0.025;
+
+      for (let i = 0; i < N; i++) {
+        v.set(A[i][0], A[i][1], A[i][2]).multiplyScalar(respira).applyMatrix4(mRot);
+        const prof = clamp((v.z + 1.8) / 3.6);
+        // Cada punto sale con un pequeño retraso según su índice: el nudo se desarma, no se teletransporta.
+        const pi = ease(clamp(p * 1.35 - (i / N) * 0.35));
+        pos.set(v.x + (B[i][0] - v.x) * pi, v.y + (B[i][1] - v.y) * pi, v.z + (B[i][2] - v.z) * pi);
+
+        let s = (0.028 + prof * 0.05);
+        col.copy(cGris).lerp(cClaro, prof * 0.85);
+        if (acento(i)) col.lerp(cU, 0.9);
+        if (i < 15) {
+          s = s + ((narrow ? 0.28 : 0.42) - s) * pi;
+          const fin = logo[i] === 'U' ? cU : logo[i] === 'O' ? cO : cLinea;
+          col.lerp(fin, pi);
+        } else {
+          s = s + (0.05 - s) * pi;
+          col.lerp(cGris, pi * 0.9);
+        }
+        esc.set(s, s, s);
+        m4.compose(pos, q, esc);
+        mesh.setMatrixAt(i, m4);
+        mesh.setColorAt(i, col);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      renderer.render(scene, camera);
+      if (primero) { primero = false; canvas.classList.add('listo'); respaldo.classList.add('oculto'); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }).catch(() => { canvas.style.display = 'none'; });
 </script>
