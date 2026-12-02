@@ -1,141 +1,102 @@
 ---
+import Logo from './Logo.astro';
 ---
-<section class="escena" id="inicio" aria-label="Inicio">
+<section class="hero" id="inicio" aria-label="Inicio">
   <div class="escenario">
-    <svg class="respaldo" id="respaldo" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id="grillaPuntos" width="36" height="36" patternUnits="userSpaceOnUse">
-          <circle cx="18" cy="18" r="4" fill="#3A3541" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#grillaPuntos)" />
-    </svg>
     <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="respaldo" id="respaldo" aria-hidden="true"><Logo /></div>
+    <div class="velo" id="velo" aria-hidden="true"></div>
 
-    <div class="capa inicio" id="capaInicio"><div><div class="contenido">
-      <p class="ceja">Software · Automatización · Mendoza</p>
-      <h1>
-        <span class="sube" style="animation-delay:.05s">Innovación</span>
-        <span class="sube acento" style="animation-delay:.15s">concreta</span>
-        <span class="sube" style="animation-delay:.25s">para empresas</span>
-        <span class="sube" style="animation-delay:.35s">de Mendoza</span>
-      </h1>
-      <p class="bajada sube" style="animation-delay:.5s">Ordenamos tus procesos y los convertimos en software que trabaja por vos. Presupuestado con datos, entregado en semanas.</p>
-      <div class="acciones sube" style="animation-delay:.65s">
-        <a class="btn btn-1" href="#contacto">Pedí tu presupuesto
-          <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-2" href="#nosotros">Quiénes somos</a>
+    <div class="capa">
+      <div class="texto" id="texto">
+        <p class="ceja">Software a medida · Mendoza</p>
+        <h1><span class="sube">Software que</span> <span class="sube" style="animation-delay:.1s">trabaja <span class="acento">solo.</span></span></h1>
+        <p class="bajada sube" style="animation-delay:.25s">Ordenamos tus procesos y los convertimos en sistemas que cobran, avisan y llevan el stock por vos. Precio cerrado, entregado en semanas.</p>
+        <div class="acciones sube" style="animation-delay:.4s">
+          <a class="btn btn-1" href="#contacto">Pedí tu presupuesto
+            <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-2" href="#casos">Ver casos</a>
+        </div>
       </div>
-    </div></div></div>
-
-    <div class="capa final" id="capaFinal" style="opacity:0;visibility:hidden"><div><div class="contenido">
-      <p class="ceja">Cada proyecto, una grilla ordenada</p>
-      <div class="grande wm"><b>vinea</b><s></s><em>data</em></div>
-      <p class="bajada">Software a medida, presupuestado con datos.</p>
-      <div class="acciones">
-        <a class="btn btn-1" href="#servicios">Ver qué hacemos
-          <svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-      </div>
-    </div></div></div>
-
-    <div class="pista" id="pista" aria-hidden="true">Bajá y mirá cómo se ordena
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      <p class="pista" id="pista" aria-hidden="true">(Bajá)</p>
     </div>
   </div>
 </section>
 
 <style>
-  .escena{position:relative;height:300vh}
-  .escenario{position:sticky;top:env(safe-area-inset-top,0px);height:100svh;overflow:hidden;background:var(--tinta)}
-  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+  .hero{position:relative;height:200vh;background:var(--tinta)}
+  .escenario{position:sticky;top:0;height:100svh;overflow:hidden}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
   #gl.listo{opacity:1}
-  .respaldo{position:absolute;inset:0;width:100%;height:100%;opacity:.55;transition:opacity .9s ease}
+  .respaldo{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:12vw;transition:opacity .8s}
+  .respaldo :global(.puntos){transform:scale(7);transform-origin:center}
   .respaldo.oculto{opacity:0}
-  .escenario::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg, var(--tinta) 0%, rgba(27,22,34,.85) 28%, rgba(27,22,34,0) 50%)}
-  @media (max-width:760px){ .escenario::after{background:linear-gradient(0deg, var(--tinta) 0%, rgba(27,22,34,.94) 34%, rgba(27,22,34,0) 52%)} }
-  .capa{position:absolute;z-index:3;left:0;right:0;padding-left:var(--gutter-l);padding-right:var(--gutter-r);pointer-events:none}
-  .capa > div{max-width:1120px;margin:0 auto}
-  .contenido{max-width:540px;pointer-events:auto}
-  .inicio,.final{top:50%;transform:translateY(-50%)}
-  .bajada{margin:22px 0 32px;font-size:clamp(17px,1.5vw,20px);line-height:1.55;color:var(--texto-2);max-width:480px}
-  .grande{font-size:clamp(56px,8vw,112px);letter-spacing:-.04em;line-height:1}
-  .pista{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;font:500 12px var(--mono);letter-spacing:1.4px;color:var(--texto-2);text-transform:uppercase}
-  .pista svg{width:18px;height:18px;animation:baja 1.8s ease-in-out infinite}
-  @keyframes baja{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  /* Velo detrás del texto para que se lea sobre las pelotitas. */
+  .velo{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(20deg, var(--tinta) 8%, color-mix(in srgb, var(--tinta) 70%, transparent) 34%, transparent 58%)}
+  @media (max-width:760px){ .velo{background:linear-gradient(0deg, var(--tinta) 30%, color-mix(in srgb, var(--tinta) 75%, transparent) 55%, transparent 80%)} }
+  .capa{position:absolute;inset:0;z-index:2;pointer-events:none;padding:0 var(--gutter-r) 0 var(--gutter-l);display:flex;align-items:flex-end}
+  .texto{max-width:1120px;width:100%;margin:0 auto;padding-bottom:clamp(40px,9vh,96px);pointer-events:auto}
+  h1{font-size:clamp(40px,4.8vw,68px);max-width:560px}
+  h1 .sube{display:inline-block}
+  .bajada{margin:20px 0 28px;font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:var(--texto-2);max-width:420px}
   .acciones.sube{display:flex}
-  .sube{display:inline-block;animation:sube .9s cubic-bezier(.2,.7,.2,1) both}
+  .sube{animation:sube .9s cubic-bezier(.2,.7,.2,1) both}
   @keyframes sube{from{transform:translateY(.35em);opacity:.25}to{transform:none;opacity:1}}
+  .pista{position:absolute;right:var(--gutter-r);bottom:clamp(40px,9vh,96px);margin:0;font:500 13px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--texto-2)}
   @media (max-width:760px){
-    .inicio{top:auto;transform:none;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-    .final{top:auto;transform:none;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-    .contenido{max-width:none}
+    .texto{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
     .ceja{font-size:12px;letter-spacing:1.2px}
     .acciones .btn{flex:1 1 100%}
     .pista{display:none}
+    .respaldo{justify-content:center;align-items:flex-start;padding:22vh 0 0}
+    .respaldo :global(.puntos){transform:scale(5)}
   }
 </style>
 
 <script>
-  // Escena 3D: viñedo de puntos que se ordena en el logo al scrollear.
-  // Three.js se carga aparte para no frenar la primera pintura.
+  // Pelotitas nítidas por toda la pantalla que flotan y esquivan el mouse; al bajar, se ordenan en el logo.
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
-  const escena = document.getElementById('inicio')!;
-  const capaInicio = document.getElementById('capaInicio')!;
-  const capaFinal = document.getElementById('capaFinal')!;
+  const hero = document.getElementById('inicio')!;
+  const texto = document.getElementById('texto')!;
   const pista = document.getElementById('pista')!;
+  const respaldo = document.getElementById('respaldo')!;
+  const velo = document.getElementById('velo')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const progreso = () => {
-    const rect = escena.getBoundingClientRect();
-    const total = escena.offsetHeight - innerHeight;
-    return total > 0 ? clamp(-rect.top / total, 0, 1) : 0;
+    const total = hero.offsetHeight - innerHeight;
+    return total > 0 ? clamp(-hero.getBoundingClientRect().top / total) : 0;
   };
-
-  // Las capas de texto funcionan aunque WebGL no cargue.
   const capas = () => {
     const pr = progreso();
-    capaInicio.style.opacity = String(clamp(1 - pr * 2.6, 0, 1));
-    capaInicio.style.visibility = pr > 0.4 ? 'hidden' : 'visible';
-    const fin = clamp((pr - 0.62) * 3, 0, 1);
-    capaFinal.style.opacity = String(fin);
-    capaFinal.style.visibility = fin > 0.02 ? 'visible' : 'hidden';
-    pista.style.opacity = String(clamp(1 - pr * 6, 0, 1));
+    texto.style.opacity = String(clamp(1 - pr * 2.2));
+    velo.style.opacity = texto.style.opacity;
+    texto.style.visibility = pr > 0.46 ? 'hidden' : 'visible';
+    pista.style.opacity = String(clamp(1 - pr * 5));
   };
   addEventListener('scroll', capas, { passive: true });
   capas();
 
-  const respaldo = document.getElementById('respaldo')!;
-  const mostrar3D = () => { canvas.classList.add('listo'); respaldo.classList.add('oculto'); };
-
-  // Cada punto es un disco dibujado en el shader, con borde suavizado por píxel:
-  // queda perfectamente redondo y nítido a cualquier tamaño y resolución.
   const VERT = /* glsl */ `
-    uniform float uNear;
-    uniform float uFar;
     varying vec2 vUv;
     varying vec3 vColor;
-    varying float vNiebla;
     void main() {
       vUv = uv - 0.5;
       vec4 centro = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-      float escala = length(instanceMatrix[0].xyz);
-      centro.xy += position.xy * escala;
+      centro.xy += position.xy * length(instanceMatrix[0].xyz);
       vColor = instanceColor;
-      vNiebla = smoothstep(uNear, uFar, -centro.z);
       gl_Position = projectionMatrix * centro;
     }`;
   const FRAG = /* glsl */ `
-    uniform vec3 uFondo;
     varying vec2 vUv;
     varying vec3 vColor;
-    varying float vNiebla;
     void main() {
       float d = length(vUv);
       float aa = fwidth(d) * 1.2;
       float a = 1.0 - smoothstep(0.5 - aa, 0.5, d);
       if (a <= 0.0) discard;
-      gl_FragColor = vec4(mix(vColor, uFondo, vNiebla), a);
+      gl_FragColor = vec4(vColor, a);
       #include <colorspace_fragment>
     }`;
 
@@ -145,40 +106,48 @@
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
     catch { canvas.style.display = 'none'; return; }
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x1b1622, 1);
+    const css = getComputedStyle(document.documentElement);
+    const tok = (n: string) => new THREE.Color(css.getPropertyValue(n).trim());
+    const cFondo = tok('--tinta');
+    renderer.setClearColor(cFondo, 1);
+    const cGris = tok('--gris-punto'), cLinea = tok('--linea-hover'), cClaro = tok('--texto-2');
+    const cU = tok('--uva'), cO = tok('--brasa');
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0, 9);
 
-    const COLS = narrow ? 15 : 27, ROWS = narrow ? 15 : 17, GAP = 0.9, N = COLS * ROWS;
-    const geo = new THREE.PlaneGeometry(0.36, 0.36);
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      transparent: true,
-      uniforms: { uFondo: { value: new THREE.Color(0x1b1622) }, uNear: { value: narrow ? 22 : 12 }, uFar: { value: narrow ? 40 : 30 } },
-    });
+    // Forma A: pelotitas repartidas por toda la pantalla, a distintas profundidades.
+    // Forma B: el logo (15 pelotitas) y una grilla tenue detrás.
+    const N = narrow ? 260 : 620;
+    const logo = ['U','B','B','B','U','B','U','B','U','B','B','B','O','B','B'];
+    const LADO = Math.ceil(Math.sqrt(N - 15));
+    let semilla = 7;
+    const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+    // Cada pelotita: posición relativa a la pantalla (u, v entre -1 y 1), profundidad, tamaño y fase propia.
+    const bolas = Array.from({ length: N }, () => ({ u: azar() * 2.2 - 1.1, v: azar() * 2.2 - 1.1, z: -5 + azar() * 6, r: 0.5 + azar() ** 2 * 1.6, f: azar() * 6.28, ox: 0, oy: 0 }));
+    bolas.sort((a, b) => a.z - b.z); // las del fondo primero, así se dibujan bien encimadas
+    // Las 15 que forman el logo salen de las más cercanas, para que viajen al frente.
+    const orden = bolas.map((_, k) => k).sort((a, b) => bolas[b].z - bolas[a].z);
+    const rol = new Map<number, number>();
+    orden.slice(0, 15).forEach((k, n) => rol.set(k, n));
+    const g = narrow ? 0.4 : 0.62;
+    const B: number[][] = [];
+    let kGrilla = 0;
+    for (let i = 0; i < N; i++) {
+      const n = rol.get(i);
+      if (n !== undefined) B.push([((n % 5) - 2) * g, (1 - Math.floor(n / 5)) * g, 0.4]);
+      else { const k = kGrilla++; B.push([((k % LADO) - LADO / 2) * 0.3, (Math.floor(k / LADO) - LADO / 2) * 0.3, -1.2]); }
+    }
+    const acento = (i: number) => !rol.has(i) && i % 13 === 0;
+    const mediaAltura = (z: number) => Math.tan((camera.fov * Math.PI) / 360) * (camera.position.z - z);
+
+    const geo = new THREE.PlaneGeometry(1, 1);
+    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true });
     const mesh = new THREE.InstancedMesh(geo, mat, N);
     mesh.frustumCulled = false;
     scene.add(mesh);
-
-    const logo = [['U','B','B','B','U'], ['B','U','B','U','B'], ['B','B','O','B','B']];
-    // Colores de marca: gris-punto, linea-hover, uva, brasa.
-    const cBase = new THREE.Color(0x3a3541), cCresta = new THREE.Color(0x5a4a70), cApagado = new THREE.Color(0x2a2432);
-    const cHover = new THREE.Color(0xb48af0), cU = new THREE.Color(0xb48af0), cB = new THREE.Color(0x4a4352), cO = new THREE.Color(0xff8a3d);
-    const items: { x: number; z: number; tipo: string | null; y: number }[] = [];
-    const c0 = Math.floor(COLS / 2), r0 = Math.floor(ROWS / 2);
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      const lc = c - c0 + 2, lr = r - r0 + 1;
-      const tipo = lc >= 0 && lc < 5 && lr >= 0 && lr < 3 ? logo[lr][lc] : null;
-      items.push({ x: (c - (COLS - 1) / 2) * GAP, z: (r - (ROWS - 1) / 2) * GAP, tipo, y: 0 });
-    }
-
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), col = new THREE.Color();
-    const ray = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
-    const mouse = new THREE.Vector2(0, 0), mouseMundo = new THREE.Vector3(99, 0, 99), mouseSuave = new THREE.Vector3(99, 0, 99);
-    let hayMouse = false;
-    for (let i = 0; i < N; i++) mesh.setColorAt(i, cBase);
+    for (let i = 0; i < N; i++) mesh.setColorAt(i, cGris);
 
     const resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -188,56 +157,59 @@
     };
     addEventListener('resize', resize);
     resize();
+    const mouse = new THREE.Vector2(), suave = new THREE.Vector2();
+    let hayMouse = false;
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       hayMouse = true;
+      mouse.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
     });
 
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), esc = new THREE.Vector3(), col = new THREE.Color();
     let t = 0, ultimo = performance.now(), primero = true;
-    const camIni = new THREE.Vector3(0, 8.5, 13), camFin = new THREE.Vector3(0, narrow ? 21 : 12.5, 0.001), mirar = new THREE.Vector3();
 
     const frame = (ahora: number) => {
       const dt = Math.min((ahora - ultimo) / 1000, 0.05);
       ultimo = ahora;
       if (!reduce) t += dt;
-      const p = ease(progreso()), ancho = innerWidth >= 900;
+      const pr = progreso();
+      const p = ease(clamp((pr - 0.12) / 0.7));
+      suave.lerp(mouse, 0.05);
 
-      // La cámara siempre mira al centro; para dejar lugar al texto se corre la imagen, no la cámara.
-      camera.position.lerpVectors(camIni, camFin, p);
-      if (!reduce) { camera.position.x += mouse.x * 0.6 * (1 - p); camera.position.y += mouse.y * 0.4 * (1 - p); }
-      camera.lookAt(mirar);
-      camera.fov = 40 - p * 8;
-      const W = canvas.clientWidth, H = canvas.clientHeight;
-      if (ancho) camera.setViewOffset(W, H, -W * 0.24, 0, W, H);
-      else camera.setViewOffset(W, H, 0, H * (0.21 - p * 0.03), W, H);
-      camera.updateProjectionMatrix();
+      // Mouse en el mundo, a la profundidad 0.
+      const hz = mediaAltura(0), mx = suave.x * hz * camera.aspect, my = -suave.y * hz;
 
-      if (hayMouse) { ray.setFromCamera(mouse, camera); if (ray.ray.intersectPlane(plano, hit)) mouseMundo.copy(hit); }
-      mouseSuave.lerp(mouseMundo, 0.12);
-
-      const fuerzaOla = 1 - p, fuerzaMouse = reduce ? 0 : 1 - p;
       for (let i = 0; i < N; i++) {
-        const it = items[i];
-        const d = Math.sqrt(it.x * it.x + it.z * it.z);
-        const ola = Math.sin(d * 0.55 - t * 1.3);
-        let y = ola * 0.18 * fuerzaOla;
-        const dx = it.x - mouseSuave.x, dz = it.z - mouseSuave.z;
-        const cerca = Math.exp(-(dx * dx + dz * dz) / 3.2);
-        y += cerca * 0.9 * fuerzaMouse;
-        let s = 1;
-        if (it.tipo) {
-          y += p * 0.7; s = 1 + p * (narrow ? 0.9 : 1.15);
-          col.copy(cBase).lerp(it.tipo === 'U' ? cU : it.tipo === 'O' ? cO : cB, p);
+        const b = bolas[i];
+        const h = mediaAltura(b.z);
+        // Flotan despacio, cada una a su ritmo; las cercanas se corren más con el mouse (paralaje).
+        const cerca = (b.z + 5) / 6;
+        let x = b.u * h * camera.aspect + Math.sin(t * 0.35 + b.f) * 0.25 + suave.x * cerca * 0.5;
+        let y = b.v * h + Math.cos(t * 0.3 + b.f * 1.3) * 0.25 - suave.y * cerca * 0.35;
+        // Las que quedan cerca del cursor se apartan un poco.
+        const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+        const empuje = hayMouse ? Math.exp(-d2 / 1.4) * 0.9 * cerca : 0;
+        const d = Math.sqrt(d2) || 1;
+        b.ox += ((dx / d) * empuje - b.ox) * 0.08;
+        b.oy += ((dy / d) * empuje - b.oy) * 0.08;
+        x += b.ox; y += b.oy;
+
+        // Cada una sale con un pequeño retraso: la nube se ordena de a poco, no de golpe.
+        const pi = ease(clamp(p * 1.35 - (i / N) * 0.35));
+        pos.set(x + (B[i][0] - x) * pi, y + (B[i][1] - y) * pi, b.z + (B[i][2] - b.z) * pi);
+
+        let s = 0.09 * b.r;
+        col.copy(cGris).lerp(cClaro, cerca * 0.75);
+        if (acento(i)) col.lerp(cU, 0.85);
+        const n = rol.get(i);
+        if (n !== undefined) {
+          s = s + ((narrow ? 0.28 : 0.42) - s) * pi;
+          const fin = logo[n] === 'U' ? cU : logo[n] === 'O' ? cO : cLinea;
+          col.lerp(fin, pi);
         } else {
-          s = 1 - p * 0.5;
-          col.copy(cBase).lerp(cCresta, Math.max(0, ola) * 0.55 * fuerzaOla).lerp(cApagado, p);
-          if (fuerzaMouse > 0) col.lerp(cHover, cerca * 0.55 * fuerzaMouse);
+          s = s + (0.05 - s) * pi;
+          col.lerp(cGris, pi * 0.9);
         }
-        it.y += (y - it.y) * 0.18;
-        pos.set(it.x, it.y, it.z);
         esc.set(s, s, s);
         m4.compose(pos, q, esc);
         mesh.setMatrixAt(i, m4);
@@ -246,9 +218,15 @@
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       renderer.render(scene, camera);
-      if (primero) { primero = false; mostrar3D(); }
-      requestAnimationFrame(frame);
+      if (primero) { primero = false; canvas.classList.add('listo'); respaldo.classList.add('oculto'); }
+      if (visible) requestAnimationFrame(frame); else corriendo = false;
     };
+    // Si el inicio no está en pantalla, no se dibuja: no gasta batería ni frena el resto de la página.
+    let visible = true, corriendo = true;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !corriendo) { corriendo = true; ultimo = performance.now(); requestAnimationFrame(frame); }
+    }).observe(hero);
     requestAnimationFrame(frame);
   }).catch(() => { canvas.style.display = 'none'; });
 </script>

@@ -12,11 +12,11 @@ const items = ['Landing pages', 'Webs con suscripciones', 'Paneles de operacione
 </div>
 
 <style>
-  .cinta{position:relative;z-index:4;background:var(--uva-marca);overflow:hidden;padding-block:18px;border-block:1px solid var(--uva-hover)}
-  .pista-c{display:flex;width:max-content;animation:corre 38s linear infinite}
+  .cinta{position:relative;z-index:4;background:var(--tinta);overflow:hidden;padding-block:28px;border-block:1px solid var(--linea)}
+  .pista-c{display:flex;width:max-content;animation:corre 46s linear infinite}
   .cinta:hover .pista-c{animation-play-state:paused}
-  span{font:500 15px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#FFFFFF;display:flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap}
-  i{width:7px;height:7px;border-radius:50%;background:#FFFFFF;opacity:.55}
-  i.o{background:var(--brasa);opacity:1}
+  span{font:600 clamp(36px,5vw,72px)/1 var(--display);letter-spacing:-.04em;text-transform:uppercase;color:var(--texto);display:flex;align-items:center;gap:40px;padding-right:40px;white-space:nowrap}
+  i{width:.28em;height:.28em;border-radius:50%;background:var(--linea-hover)}
+  i.o{background:var(--uva)}
   @keyframes corre{to{transform:translateX(-50%)}}
 </style>

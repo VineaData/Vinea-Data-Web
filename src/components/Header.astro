@@ -19,7 +19,7 @@ import Logo from './Logo.astro';
 
 <style>
   .barra{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:50;padding-block:16px;padding-left:var(--gutter-l);padding-right:var(--gutter-r);transition:background .3s, border-color .3s, padding .3s;border-bottom:1px solid transparent}
-  .barra.solida{background:rgba(27,22,34,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--linea);padding-block:10px}
+  .barra.solida{background:color-mix(in srgb, var(--tinta) 82%, transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--linea);padding-block:10px}
   .barra > div{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
   .marca{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-.5px;color:var(--texto);text-decoration:none}
   .nav{display:flex;align-items:center;gap:28px}

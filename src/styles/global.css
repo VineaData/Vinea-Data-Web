@@ -1,17 +1,17 @@
 /* VineaData — tokens y estilos globales */
 :root{
-  --tinta:#1B1622;
-  --tinta-2:#211B29;
-  --tinta-3:#2C2537;
-  --linea:#3A3342;
-  --linea-hover:#5A4A70;
-  --texto:#F4F1F8;
-  --texto-2:#B9B2C4;
-  --uva:#B48AF0;
-  --uva-marca:#5B2A86;
-  --uva-hover:#6E37A0;
-  --brasa:#FF8A3D;
-  --gris-punto:#3A3541;
+  --tinta:#09090B;
+  --tinta-2:#0F0F12;
+  --tinta-3:#17171A;
+  --linea:#26262B;
+  --linea-hover:#3F3F46;
+  --texto:#FAFAFA;
+  --texto-2:#A1A1AA;
+  --uva:#B794FF;
+  --uva-marca:#7C3AED;
+  --uva-hover:#8B5CF6;
+  --brasa:#FF7A2F;
+  --gris-punto:#2A2A30;
   --display:'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --gutter-l:max(24px, env(safe-area-inset-left,0px));
@@ -51,15 +51,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ceja{font:500 13px var(--mono);letter-spacing:1.6px;color:var(--texto-2);margin:0 0 18px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
 .ceja::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brasa)}
 h1{margin:0;font-size:clamp(40px,5.6vw,76px);line-height:1;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
-h2{margin:0;font-size:clamp(32px,3.8vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+h2{margin:0;font-size:clamp(38px,5.6vw,84px);line-height:.98;font-weight:600;letter-spacing:-.045em;text-wrap:balance}
 .acento{color:var(--uva)}
 .lead{margin:18px 0 0;color:var(--texto-2);font-size:19px;line-height:1.6;max-width:620px}
 
 /* Bandas */
-.banda{padding-block:112px;padding-left:var(--gutter-l);padding-right:var(--gutter-r);position:relative;z-index:4;background:var(--tinta)}
+.banda{padding-block:140px;padding-left:var(--gutter-l);padding-right:var(--gutter-r);position:relative;z-index:4;background:var(--tinta)}
 .banda.alt{background:var(--tinta-2);border-block:1px solid var(--linea)}
 .banda > div{max-width:1120px;margin:0 auto}
-.cabeza{margin-bottom:56px}
+.cabeza{margin-bottom:72px}
+.cabeza h2{max-width:980px}
+main{counter-reset:seccion}
+.banda{counter-increment:seccion}
+.cabeza .ceja::after{content:"(0" counter(seccion) ")";margin-left:auto;padding-left:16px}
+.cabeza .ceja{border-bottom:1px solid var(--linea);padding-bottom:14px;margin-bottom:28px}
 
 /* Aparición al scrollear (legible en reposo) */
 .rv{transition:transform .8s cubic-bezier(.2,.7,.2,1), opacity .8s}
