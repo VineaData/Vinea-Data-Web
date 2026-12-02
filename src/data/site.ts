@@ -81,3 +81,22 @@ export const principios = [
   { titulo: 'Precio cerrado, con datos', texto: 'Sabés cuánto cuesta y cuándo está antes de arrancar.' },
   { titulo: 'Bloques probados', texto: 'Lo que ya funciona se reutiliza; lo tuyo se diseña a tu medida.' },
 ];
+
+// Panel de ejemplo del inicio: datos ficticios que muestran el tipo de sistema que hacemos.
+export const demoPanel = {
+  url: 'panel.tuempresa.com',
+  kpis: [
+    { etiqueta: 'Pedidos hoy', valor: 48, valorFinal: 49, nota: '+12 vs. ayer' },
+    { etiqueta: 'Cobrado', valor: '$1,2M', nota: '92% online' },
+    { etiqueta: 'Stock bajo', valor: 3, nota: 'aviso enviado' },
+  ],
+  nuevo: { cliente: 'Pedido #1044 · Club de Vinos Uco', monto: '$64.200', estado: 'Nuevo' },
+  pedidos: [
+    { cliente: 'Pedido #1043 · Bodega Lunta', monto: '$84.500', estado: 'Pagado', ok: true },
+    { cliente: 'Pedido #1042 · Almacén Sur', monto: '$32.900', estado: 'En camino', ok: false },
+    { cliente: 'Pedido #1041 · Café Andes', monto: '$12.300', estado: 'Pagado', ok: true },
+    { cliente: 'Pedido #1040 · Finca Ruiz', monto: '$156.000', estado: 'Preparando', ok: false },
+  ],
+  cobro: { titulo: 'Cobro recibido', monto: '$64.200', detalle: 'Pago online · recién' },
+  whatsapp: { titulo: 'WhatsApp · automático', texto: 'Hola Marta, tu pedido #1043 ya salió. Llega hoy antes de las 18 h.' },
+};
