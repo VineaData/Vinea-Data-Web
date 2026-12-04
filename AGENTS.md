@@ -39,7 +39,7 @@ npm ci && npm run build
 - **PR + revisión humana de Nico:** textos visibles al público, cambios de diseño en secciones.
 - **PR con revisión del agente:** datos en `site.ts`, imágenes en `public/`, SEO, accesibilidad.
 - Nunca se pushea directo a `main`.
-- Nadie mergea su propio pedido: mergea el socio que no lo pidió.
+- Aprueba y mergea quien hizo el pedido, después de ver el CI y la revisión de Codex.
 
 ## Dónde está cada cosa
 - Pedidos: issues de GitHub (los viejos siguen en `fabrica/issues/`)
