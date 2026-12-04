@@ -38,3 +38,15 @@ Tono: rioplatense, con voseo, directo, sin jerga técnica para el cliente. Habla
 - Specs aprobadas: `fabrica/specs/`
 - Registro de medición: `fabrica/registro.csv`
 - Contexto de la empresa (fuera de este repo): vault `vineadata-vault`, archivo `00_SYSTEM_CONTEXT.md`
+
+## Memoria de la empresa (vault)
+
+El vault `vineadata-vault` guarda lo que aprendimos en todos los proyectos.
+Regla completa en `02_AREAS/03_Tecnologia_y_Desarrollo_Ema/Regla_Cierre_de_Tarea.md`.
+
+- **Antes de construir algo:** mirar `03_RESOURCES/06_Codigo_Reutilizable/00_Indice_Codigo_Reutilizable.md`.
+- **Antes de tocar un stack** (Supabase, Vercel, Mercado Pago, Notion, Astro…): leer las
+  lecciones de ese stack en `03_RESOURCES/05_Errores_y_Lecciones/00_Indice_Errores.md`.
+- **Al terminar una tarea:** correr la skill `registrar-aprendizajes`. Registra el
+  cambio, el error si hubo, y la pieza reutilizable si salió una. Va en el mismo PR
+  del vault o en uno aparte; nunca se saltea.
