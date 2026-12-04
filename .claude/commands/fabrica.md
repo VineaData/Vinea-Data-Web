@@ -1,17 +1,30 @@
 ---
-description: Corre un pedido por la fábrica de VineaData (spec → build → revisión → PR)
-argument-hint: <número de issue, ej. 001>
+description: Lleva un pedido de punta a punta (issue → plan aprobado → rama + PR → CI y revisión de Codex → merge del otro socio → registro)
+argument-hint: <número de issue de GitHub, ej. 12>
 ---
 
-Corré el pedido `fabrica/issues/$ARGUMENTS-*.md` por la fábrica, en este orden, sin saltear pasos:
+Llevá el pedido `$ARGUMENTS` por la fábrica de VineaData. **Un pedido por sesión y sin agentes en paralelo**: con los planes que usamos, el paralelo se come el límite en minutos.
 
-1. **Spec:** usá el agente `spec-writer` para generar `fabrica/specs/$ARGUMENTS-*.md`.
-   - Si la spec tiene preguntas abiertas, mostrámelas y frená acá.
-   - Si no, mostrame la spec y esperá mi OK antes de seguir.
-2. **Build:** con mi OK, usá el agente `builder` para implementarla en su rama.
-3. **Revisión:** usá el agente `revisor-spec`.
-   - Si el veredicto es VUELVE AL BUILDER, mandá las correcciones al `builder` y revisá de nuevo. Máximo 2 vueltas; si sigue fallando, frená y mostrame por qué.
-4. **PR:** si está aprobado, pusheá la rama y abrí el PR con `gh pr create`. En el cuerpo poné la spec, la tabla de la revisión y la ruta de aprobación.
-5. **Medición:** agregá una línea a `fabrica/registro.csv` con: issue, fecha, vueltas de revisión, minutos que me llevó a mí (preguntame), resultado.
+0. **Chequeo previo.** El repo tiene que tener `AGENTS.md` con las secciones "Verificación" y "Rutas de aprobación". Si falta alguna, frená y decime qué falta.
+1. **Pedido.** Si `$ARGUMENTS` es un número, leé la issue (`gh issue view $ARGUMENTS`, o `gh api repos/{owner}/{repo}/issues/$ARGUMENTS`). Si no hay issue con ese número, buscá `fabrica/issues/$ARGUMENTS-*.md`. Anotá quién hizo el pedido: el merge lo hace el otro socio.
+2. **Plan.** Usá el agente `spec-writer` para dejar el plan en `fabrica/specs/<número>-<slug>.md`: qué se hace, en qué archivos y cómo se prueba.
+   - Si tiene preguntas abiertas, mostrámelas y frená acá.
+   - Si no, mostrame el plan y esperá mi OK. **Es el primer control humano.**
+3. **Código.** Con mi OK, usá el agente `builder`. Trabaja en la rama `fabrica/<número>-<slug>`, nunca en `main`, y corre el comando de "Verificación" hasta que pase.
+4. **PR.** Pusheá la rama y abrí el PR con:
+   - `Closes #<número>` si vino de una issue,
+   - el plan, cómo se verificó cada criterio y la ruta de aprobación,
+   - revisión pedida al socio que **no** hizo el pedido.
+   Después dejá un comentario en el PR que diga `@codex review`. Si Codex no está conectado a ese repo, avisame y usá el agente `revisor-spec` como reemplazo.
+5. **Revisión automática.** El CI corre solo. Si falla, o si Codex marca un error real, corregí en la misma rama: máximo 2 vueltas; si sigue fallando, frená y mostrame por qué. Comentarios de estilo o gusto no se corrigen.
+6. **Merge.** Lo hace el socio que no pidió. Vos no mergeás nunca, y el autor del pedido tampoco. **Es el segundo control humano.**
+7. **Registro.** Cuando el PR está mergeado (o si te lo pido antes):
+   - corré la skill `registrar-aprendizajes`,
+   - agregá una línea a `fabrica/registro.csv` (si no existe, crealo con el encabezado `issue,fecha,vueltas_revision,minutos_humanos,costo_usd_aprox,resultado,notas`) y preguntame los minutos que me llevó a mí.
 
-Al final, decime en 3 líneas: qué se hizo, quién tiene que aprobar el PR y qué aprendimos para la próxima.
+Al final, decime en 3 líneas: qué se hizo, quién tiene que aprobar y qué aprendimos para la próxima.
+
+## Modelos y límites
+
+- Plan y código van con **Sonnet** (ya está fijado en los agentes). **Opus** solo para specs de cliente (`spec-desde-charla`) y cotizaciones (`/cotizar`).
+- Si Claude llega al límite a mitad de un pedido, el mismo pedido sigue en Codex: lee el mismo `AGENTS.md` y el plan aprobado de `fabrica/specs/`.
