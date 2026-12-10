@@ -36,8 +36,8 @@ import Logo from '../components/Logo.astro';
         <a href="#nosotros">Quiénes somos</a>
       </nav>
       <div class="pie-nav">
-        <a href={whatsappUrl} target="_blank" rel="noopener">WhatsApp</a>
-        <a href={`mailto:${contacto.email}`}>{contacto.email}</a>
+        <a href={whatsappUrl} target="_blank" rel="noopener">WhatsApp {contacto.whatsappVisible}</a>
+        {contacto.email && <a href={`mailto:${contacto.email}`}>{contacto.email}</a>}
       </div>
     </div>
     <div class="pie-bajo">

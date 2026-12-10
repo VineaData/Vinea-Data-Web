@@ -1,12 +1,16 @@
 // Datos de contacto y contenido editable en un solo lugar.
-// Completar todo lo que dice TODO antes de publicar.
+// Solo datos reales: si un dato no está confirmado, queda vacío y la web no lo muestra.
 
 export const contacto = {
-  // Número en formato internacional, sin + ni espacios. Ej: 5492611234567
-  whatsapp: '549XXXXXXXXXX', // TODO
+  // Número en formato internacional, sin + ni espacios.
+  whatsapp: '5492614179824',
+  // Cómo se lee el número en la página.
+  whatsappVisible: '+54 9 261 4179824',
   mensajeWhatsapp: 'Hola VineaData, quiero consultar por un proyecto.',
-  email: 'hola@vineadata.com', // TODO: confirmar dominio
-  instagram: '', // TODO opcional
+  // Vacío hasta confirmar el mail y el dominio.
+  email: '',
+  // Vacío hasta confirmar la cuenta.
+  instagram: '',
   ciudad: 'Mendoza, Argentina',
 };
 
