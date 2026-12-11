@@ -4,7 +4,8 @@ Pedido de Emanuel (10 dic 2026): poner el WhatsApp real (2614179824) y solo dato
 
 ## Qué se hace
 - WhatsApp: `5492614179824` en los links (`wa.me`) y `+54 9 261 4179824` visible en Contacto y en el pie.
-- Mail e Instagram: no hay datos confirmados en el repo, el vault ni la memoria. Quedan vacíos y la web no los muestra hasta que se confirmen (antes mostraba `hola@vineadata.com`, sin dominio confirmado).
+- Mail: `vineadata@gmail.com` (lo pasó Emanuel el 11 dic 2026), en Contacto con "Copiar mail" y en el pie.
+- Instagram: no hay dato confirmado. Queda vacío y la web no lo muestra.
 - Ciudad: `Mendoza, Argentina` (ya era real).
 
 ## Archivos
@@ -20,5 +21,5 @@ Pedido de Emanuel (10 dic 2026): poner el WhatsApp real (2614179824) y solo dato
 5. `npm ci && npm run build && npm test` pasa.
 
 ## Pendiente (lo confirma Emanuel)
-- Mail de contacto y si existe el dominio.
+
 - Instagram de VineaData.

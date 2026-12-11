@@ -29,3 +29,9 @@ test('sin mail confirmado no se muestra ningún mail', () => {
   assert.ok(!html.includes('mailto:'));
   assert.ok(!html.includes('Copiar mail'));
 });
+
+test('el mail real se muestra y se puede copiar', () => {
+  assert.equal(contacto.email, 'vineadata@gmail.com');
+  assert.ok(html.includes(`mailto:${contacto.email}`));
+  assert.ok(html.includes('Copiar mail'));
+});
