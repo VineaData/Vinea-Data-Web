@@ -7,8 +7,8 @@ export const contacto = {
   // Cómo se lee el número en la página.
   whatsappVisible: '+54 9 261 4179824',
   mensajeWhatsapp: 'Hola VineaData, quiero consultar por un proyecto.',
-  // Vacío hasta confirmar el mail y el dominio.
-  email: '',
+  // Mail de contacto (confirmado por Emanuel).
+  email: 'vineadata@gmail.com',
   // Vacío hasta confirmar la cuenta.
   instagram: '',
   ciudad: 'Mendoza, Argentina',
