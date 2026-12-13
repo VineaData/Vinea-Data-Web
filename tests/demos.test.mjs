@@ -139,3 +139,9 @@ test('las dos automatizaciones están publicadas', () => {
 test('Pulso Gym está publicado', () => {
   assert.equal(demos.find((d) => d.nombre === 'Pulso Gym').url, 'https://demo-pulso-gym-vinea-data.vercel.app');
 });
+
+test('Distribuidora Andina y Nodo están publicados', () => {
+  const url = (n) => demos.find((d) => d.nombre === n).url;
+  assert.equal(url('Distribuidora Andina'), 'https://demo-distribuidora-andina-vinea-data.vercel.app');
+  assert.equal(url('Nodo'), 'https://demo-coworking-nodo-vinea-data.vercel.app');
+});
