@@ -85,3 +85,13 @@ test('el menú y el pie llevan a #demos', () => {
 test('el recorrido de la captura se apaga con prefers-reduced-motion', () => {
   assert.match(componente, /prefers-reduced-motion/);
 });
+
+test('las automatizaciones usan las marcas de sus diseños aprobados', () => {
+  const turnos = demos.find((d) => d.captura === '/demos/turnos.webp');
+  assert.equal(turnos.nombre, 'Don Bruno');
+  assert.equal(turnos.rubro, 'Barbería');
+  assert.match(turnos.alt, /Don Bruno/);
+  const stock = demos.find((d) => d.captura === '/demos/stock.webp');
+  assert.equal(stock.rubro, 'Distribuidora');
+  assert.match(stock.alt, /Distribuidora Andina/);
+});
