@@ -145,3 +145,7 @@ test('Distribuidora Andina y Nodo están publicados', () => {
   assert.equal(url('Distribuidora Andina'), 'https://demo-distribuidora-andina-vinea-data.vercel.app');
   assert.equal(url('Nodo'), 'https://demo-coworking-nodo-vinea-data.vercel.app');
 });
+
+test('Piedra Alta está publicado', () => {
+  assert.equal(demos.find((d) => d.nombre === 'Piedra Alta').url, 'https://demo-piedra-alta-vinea-data.vercel.app');
+});
