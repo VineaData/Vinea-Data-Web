@@ -129,3 +129,9 @@ test('cada demo con otra cara tiene dos botones con aria-pressed y arranca en la
   assert.equal(vistas.length, conOtra.length);
   assert.ok(vistas.every((v) => /\shidden/.test(v)), 'la otra cara arranca oculta');
 });
+
+test('las dos automatizaciones están publicadas', () => {
+  const url = (captura) => demos.find((d) => d.captura === captura)?.url;
+  assert.equal(url('/demos/stock.webp'), 'https://demo-aviso-stock-vinea-data.vercel.app');
+  assert.equal(url('/demos/turnos.webp'), 'https://demo-recordatorio-turnos-vinea-data.vercel.app');
+});
