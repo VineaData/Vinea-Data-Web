@@ -36,14 +36,25 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
       <div class="escenario" aria-live="polite">
         {demos.map((d, i) => (
           <article class="demo" id={`demo-${i}`} data-demo={i} hidden={i !== 0}>
+            {d.otra && (
+              <div class="caras" role="group" aria-label={`Las dos caras de ${d.nombre}`}>
+                <button type="button" class="cara" data-cara="0" aria-pressed="true">{d.otra.etiquetaCliente}</button>
+                <button type="button" class="cara" data-cara="1" aria-pressed="false">{d.otra.etiqueta}</button>
+              </div>
+            )}
             <div class="marco">
               <div class="barra-nav" aria-hidden="true">
                 <span class="luces"><i></i><i></i><i></i></span>
                 <span class="url">{dominio(d.url) || 'Próximamente'}</span>
               </div>
-              <div class="pantalla">
+              <div class="pantalla" data-vista="0">
                 <img src={d.captura} alt={d.alt} width="1440" height="900" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
               </div>
+              {d.otra && (
+                <div class="pantalla" data-vista="1" hidden>
+                  <img src={d.otra.captura} alt={d.otra.alt} width="1440" height="900" loading="lazy" decoding="async" />
+                </div>
+              )}
             </div>
             <div class="info">
               <p class="pregunta">“{d.pregunta}”</p>
@@ -86,6 +97,15 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
   .demo[hidden]{display:none}
   .demo.entra{animation:entra .24s var(--ease-out)}
   @keyframes entra{from{opacity:0;transform:translateY(6px)}}
+  /* Las dos caras: pestañas sobre la pantalla */
+  .caras{display:inline-flex;align-self:flex-start;gap:4px;padding:4px;border:1px solid var(--linea);border-radius:999px;margin-bottom:-16px}
+  .cara{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--texto-2);font:500 15px var(--display);cursor:pointer;
+    transition:background-color .2s var(--ease-out), color .2s var(--ease-out), transform .16s var(--ease-out)}
+  .cara[aria-pressed="true"]{background:var(--tinta-3);color:var(--texto)}
+  .cara:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){ .cara:hover{color:var(--texto)} }
+  .pantalla[hidden]{display:none}
+  .pantalla.entra{animation:entra .24s var(--ease-out)}
   .marco{border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:var(--tinta-2)}
   .barra-nav{height:34px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--linea)}
   .luces{display:flex;gap:6px}
@@ -94,7 +114,7 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
   .pantalla{aspect-ratio:16/10;background:var(--tinta)}
   .pantalla img{width:100%;height:100%;object-fit:cover;object-position:50% 0%}
   /* La captura se recorre sola, de arriba a abajo, y se frena al pasar el mouse */
-  .en-vista .pantalla img{animation:recorre 16s cubic-bezier(.77,0,.175,1) 1.2s infinite alternate}
+  .en-vista .pantalla:not([hidden]) img{animation:recorre 16s cubic-bezier(.77,0,.175,1) 1.2s infinite alternate}
   @keyframes recorre{0%,8%{object-position:50% 0%}92%,100%{object-position:50% 100%}}
   @media (hover:hover){ .pantalla:hover img{animation-play-state:paused} }
 
@@ -124,7 +144,8 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
   }
   @media (prefers-reduced-motion: reduce){
     .en-vista .pantalla img{animation:none}
-    .demo.entra{animation:none}
+    .demo.entra,.pantalla.entra{animation:none}
+    .cara:active{transform:none}
     .opcion:active,.btn:active{transform:none}
   }
 </style>
@@ -146,6 +167,20 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
       elegir(Number(b.dataset.elegir));
       b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }));
+    // Las dos caras: cambia la pantalla dentro de cada demo
+    paneles.forEach((p) => {
+      const caras = Array.from(p.querySelectorAll<HTMLButtonElement>('[data-cara]'));
+      const vistas = Array.from(p.querySelectorAll<HTMLElement>('[data-vista]'));
+      caras.forEach((c) => c.addEventListener('click', () => {
+        const n = c.dataset.cara;
+        caras.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        vistas.forEach((v) => {
+          const sale = v.dataset.vista !== n;
+          if (!sale && v.hidden) { v.classList.remove('entra'); void v.offsetWidth; v.classList.add('entra'); }
+          v.hidden = sale;
+        });
+      }));
+    });
     // El recorrido de la captura solo corre cuando la sección está en pantalla
     const escenario = seccion.querySelector('.escenario');
     if (escenario && 'IntersectionObserver' in window) {

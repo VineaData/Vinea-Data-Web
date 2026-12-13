@@ -41,7 +41,14 @@ export const servicios = [
 
 // Sección Demos (pedido 005). Dos por servicio. Las capturas salen de los diseños aprobados;
 // se cambian por las reales cuando cada demo se publique. url vacía = "Próximamente".
-export const demos = [
+type Demo = {
+  servicio: string; nombre: string; rubro: string; pregunta: string; resuelve: string;
+  url: string; captura: string; alt: string;
+  // La otra cara: lo que ve el dueño o el que trabaja en la calle. Se muestra con dos pestañas.
+  otra?: { etiquetaCliente: string; etiqueta: string; captura: string; alt: string };
+};
+
+export const demos: Demo[] = [
   {
     servicio: 'Landings',
     nombre: 'Altos del Pedemonte',
@@ -71,6 +78,12 @@ export const demos = [
     url: '',
     captura: '/demos/gimnasio.webp',
     alt: 'Web del gimnasio Pulso con las clases de hoy y los cupos libres',
+    otra: {
+      etiquetaCliente: 'Lo que ve el socio',
+      etiqueta: 'Lo que ves vos',
+      captura: '/demos/gimnasio-dueno.webp',
+      alt: 'Panel del dueño de Pulso Gym con los socios a cobrar, las clases de hoy con su cupo y lo cobrado por semana',
+    },
   },
   {
     servicio: 'Suscripciones',
@@ -81,6 +94,12 @@ export const demos = [
     url: '',
     captura: '/demos/coworking.webp',
     alt: 'Web del coworking Nodo con la grilla de salas libres de hoy',
+    otra: {
+      etiquetaCliente: 'Lo que ve el que reserva',
+      etiqueta: 'Lo que ves vos',
+      captura: '/demos/coworking-dueno.webp',
+      alt: 'Panel del dueño de Nodo con las salas de hoy y las reservas que esperan el pago',
+    },
   },
   {
     servicio: 'Paneles',
@@ -91,6 +110,12 @@ export const demos = [
     url: '',
     captura: '/demos/distribuidora.webp',
     alt: 'Panel de la Distribuidora Andina con el mapa de camiones y los pedidos del día',
+    otra: {
+      etiquetaCliente: 'La oficina',
+      etiqueta: 'El celu del chofer',
+      captura: '/demos/distribuidora-chofer.webp',
+      alt: 'Tres pantallas del celular del chofer de Distribuidora Andina: la ruta del día, qué cobrar y el botón Entregado',
+    },
   },
   {
     servicio: 'Paneles',
@@ -101,6 +126,12 @@ export const demos = [
     url: '',
     captura: '/demos/minero.webp',
     alt: 'Panel de Piedra Alta con los vencimientos de papeles en forma de pozo',
+    otra: {
+      etiquetaCliente: 'La oficina',
+      etiqueta: 'El celu del guardia',
+      captura: '/demos/minero-guardia.webp',
+      alt: 'Tres pantallas del celular del guardia de Piedra Alta: busca por patente o DNI y le sale si entra, entra con aviso o no entra',
+    },
   },
   {
     servicio: 'Automatizaciones',
