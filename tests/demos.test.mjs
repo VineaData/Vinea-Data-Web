@@ -135,3 +135,7 @@ test('las dos automatizaciones están publicadas', () => {
   assert.equal(url('/demos/stock.webp'), 'https://demo-aviso-stock-vinea-data.vercel.app');
   assert.equal(url('/demos/turnos.webp'), 'https://demo-recordatorio-turnos-vinea-data.vercel.app');
 });
+
+test('Pulso Gym está publicado', () => {
+  assert.equal(demos.find((d) => d.nombre === 'Pulso Gym').url, 'https://demo-pulso-gym-vinea-data.vercel.app');
+});
