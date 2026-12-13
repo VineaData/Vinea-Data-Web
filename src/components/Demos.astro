@@ -1,0 +1,148 @@
+---
+import { demos, whatsappUrl } from '../data/site';
+
+const servicios = [...new Set(demos.map((demo) => demo.servicio))];
+const destacada = demos[0];
+---
+
+<section class="banda alt" id="demos" aria-labelledby="demos-title">
+  <div>
+    <div class="cabeza rv">
+      <p class="ceja">Demos</p>
+      <h2 id="demos-title">Así podría verse <span class="acento">tu próximo sistema</span></h2>
+      <p class="lead">Elegí un ejemplo y mirá cómo resolvemos problemas de distintos rubros.</p>
+    </div>
+
+    <div class="vidriera">
+      <div class="selector" aria-label="Demos disponibles">
+        {servicios.map((servicio) => (
+          <section class="grupo" aria-label={servicio}>
+            <h3>{servicio}</h3>
+            <ul>
+              {demos.filter((demo) => demo.servicio === servicio).map((demo) => (
+                <li>
+                  <button
+                    class="demo-option"
+                    type="button"
+                    aria-pressed={demo === destacada ? 'true' : 'false'}
+                    data-nombre={demo.nombre}
+                    data-rubro={demo.rubro}
+                    data-pregunta={demo.pregunta}
+                    data-resuelve={demo.resuelve}
+                    data-url={demo.url}
+                    data-captura={demo.captura}
+                  >
+                    <span class="demo-name">{demo.nombre}</span>
+                    <span class="demo-rubro">{demo.rubro}</span>
+                    <span class="demo-question">{demo.pregunta}</span>
+                    <span class="demo-answer">{demo.resuelve}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <article class="detalle" aria-live="polite" aria-atomic="true">
+        <div class="browser-frame">
+          <div class="browser-bar" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <div class="browser-address">vineadata.demo/<span data-browser-name>{destacada.nombre.toLowerCase().replaceAll(' ', '-')}</span></div>
+          </div>
+          <div class="preview" style="--preview-height: clamp(320px, 44vw, 540px)">
+            <img
+              class="capture-image"
+              src={destacada.captura}
+              alt={`Vista previa de ${destacada.nombre}`}
+              width="1100"
+              height="1600"
+              data-feature-image
+              fetchpriority="low"
+            />
+          </div>
+        </div>
+
+        <div class="detalle-copy">
+          <p class="demo-rubro" data-feature-rubro>{destacada.rubro}</p>
+          <h3 data-feature-name>{destacada.nombre}</h3>
+          <p class="pregunta" data-feature-question>{destacada.pregunta}</p>
+          <p class="respuesta" data-feature-answer>{destacada.resuelve}</p>
+          <p class="proximamente" data-feature-soon hidden>Próximamente</p>
+          <div class="acciones">
+            <a class="btn btn-2" data-feature-open href={destacada.url} target="_blank" rel="noopener noreferrer">Abrir la demo</a>
+            <a class="btn btn-1" href={whatsappUrl}>Quiero algo así</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .vidriera{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.55fr);gap:36px;align-items:start}
+  .selector{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .grupo h3{margin:0 0 10px;font:500 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--texto-2)}
+  .grupo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .demo-option{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border:1px solid var(--linea);border-radius:12px;background:var(--tinta);color:var(--texto);font:inherit;cursor:pointer}
+  .demo-option[aria-pressed="true"]{border-color:var(--uva);background:var(--tinta-3)}
+  .demo-name{font-size:16px;font-weight:600}
+  .demo-rubro{color:var(--texto-2);font:500 11px var(--mono);letter-spacing:.5px}
+  .demo-question{margin-top:4px;font-size:13px;font-weight:500;line-height:1.45}
+  .demo-answer{color:var(--texto-2);font-size:12px;line-height:1.5}
+  .detalle{min-width:0}
+  .browser-frame{overflow:hidden;border:1px solid var(--linea-hover);border-radius:16px;background:var(--tinta);box-shadow:0 18px 60px rgb(0 0 0 / 22%)}
+  .browser-bar{height:42px;display:flex;align-items:center;gap:7px;padding:0 13px;border-bottom:1px solid var(--linea);background:var(--tinta-2)}
+  .browser-bar>span{width:8px;height:8px;border-radius:50%;background:var(--linea-hover)}
+  .browser-address{flex:1;min-width:0;margin-left:9px;padding:5px 10px;border:1px solid var(--linea);border-radius:6px;color:var(--texto-2);font:11px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .preview{height:var(--preview-height);overflow:hidden;background:var(--tinta-3)}
+  .capture-image{display:block;width:100%;height:auto;animation:recorrido 26s ease-in-out infinite alternate}
+  @keyframes recorrido{to{transform:translateY(calc(-100% + var(--preview-height)))}}
+  .detalle-copy{padding:24px 4px 0}
+  .detalle-copy h3{margin:8px 0 0;font-size:30px;line-height:1.1}
+  .pregunta{margin:12px 0 0;color:var(--texto);font-size:18px;line-height:1.45}
+  .respuesta{margin:8px 0 0;max-width:670px;color:var(--texto-2);line-height:1.65}
+  .proximamente{margin:10px 0 0;font:500 13px var(--mono);color:var(--texto-2)}
+  .detalle-copy .acciones{margin-top:20px}
+  @media(max-width:850px){.vidriera{grid-template-columns:minmax(0,1fr);gap:24px}.selector{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px}.grupo{flex:0 0 min(78vw,310px);scroll-snap-align:start}.grupo ul{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.demo-option{height:100%;padding:11px}.demo-answer{font-size:11px}.detalle{width:100%}}
+  @media(max-width:600px){.vidriera{gap:16px}.selector{margin-right:calc(-1 * var(--gutter-r));padding-right:var(--gutter-r)}.browser-bar{height:38px}.preview{--preview-height:360px}.detalle-copy h3{font-size:26px}.pregunta{font-size:16px}.detalle-copy .acciones{align-items:stretch}.detalle-copy .btn{flex:1;padding-inline:12px;font-size:14px}}
+  @media(prefers-reduced-motion:reduce){.capture-image{animation:none}}
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#demos');
+  if (root) {
+    const options = Array.from(root.querySelectorAll<HTMLButtonElement>('.demo-option'));
+    const name = root.querySelector<HTMLElement>('[data-feature-name]');
+    const rubro = root.querySelector<HTMLElement>('[data-feature-rubro]');
+    const question = root.querySelector<HTMLElement>('[data-feature-question]');
+    const answer = root.querySelector<HTMLElement>('[data-feature-answer]');
+    const image = root.querySelector<HTMLImageElement>('[data-feature-image]');
+    const address = root.querySelector<HTMLElement>('[data-browser-name]');
+    const open = root.querySelector<HTMLAnchorElement>('[data-feature-open]');
+    const soon = root.querySelector<HTMLElement>('[data-feature-soon]');
+
+    options.forEach((option) => option.addEventListener('click', () => {
+      const { nombre, rubro: category, pregunta, resuelve, url, captura } = option.dataset;
+      if (!nombre || !category || !pregunta || !resuelve || !captura || !name || !rubro || !question || !answer || !image || !address || !open || !soon) return;
+
+      options.forEach((item) => item.setAttribute('aria-pressed', String(item === option)));
+      name.textContent = nombre;
+      rubro.textContent = category;
+      question.textContent = pregunta;
+      answer.textContent = resuelve;
+      image.src = captura;
+      image.alt = `Vista previa de ${nombre}`;
+      address.textContent = nombre.toLowerCase().replaceAll(' ', '-');
+
+      if (url) {
+        open.href = url;
+        open.hidden = false;
+        soon.hidden = true;
+      } else {
+        open.hidden = true;
+        soon.hidden = false;
+      }
+    }));
+  }
+</script>
