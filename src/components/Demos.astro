@@ -1,0 +1,155 @@
+---
+import { demos, whatsappUrl } from '../data/site';
+const grupos = [...new Set(demos.map((d) => d.servicio))].map((servicio) => ({
+  servicio,
+  items: demos.map((d, i) => ({ ...d, i })).filter((d) => d.servicio === servicio),
+}));
+const dominio = (url: string) => (url ? new URL(url).hostname : '');
+const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+---
+<section class="banda" id="demos">
+  <div>
+    <div class="cabeza rv">
+      <p class="ceja">Demos</p>
+      <h2>Probá lo que podemos hacer por tu negocio</h2>
+      <p class="lead">Ocho demos que funcionan, dos por cada servicio. Los negocios son inventados; los problemas, no.</p>
+    </div>
+
+    <div class="vidriera">
+      <div class="lista" role="group" aria-label="Elegí una demo">
+        {grupos.map((g) => (
+          <div class="grupo">
+            <p class="servicio">{g.servicio}</p>
+            {g.items.map((d) => (
+              <button type="button" class="opcion" data-elegir={d.i} aria-pressed={d.i === 0 ? 'true' : 'false'} aria-controls={`demo-${d.i}`}>
+                <span class="textos">
+                  <span class="nombre">{d.nombre}</span>
+                  <span class="rubro">{d.rubro}</span>
+                </span>
+                {d.url && <span class="vivo"><i aria-hidden="true"></i>En vivo</span>}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="escenario" aria-live="polite">
+        {demos.map((d, i) => (
+          <article class="demo" id={`demo-${i}`} data-demo={i} hidden={i !== 0}>
+            <div class="marco">
+              <div class="barra-nav" aria-hidden="true">
+                <span class="luces"><i></i><i></i><i></i></span>
+                <span class="url">{dominio(d.url) || 'Próximamente'}</span>
+              </div>
+              <div class="pantalla">
+                <img src={d.captura} alt={d.alt} width="1440" height="900" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              </div>
+            </div>
+            <div class="info">
+              <p class="pregunta">“{d.pregunta}”</p>
+              <h3 class="titulo">{d.nombre} <span>{d.rubro}</span></h3>
+              <p class="resuelve">{d.resuelve}</p>
+              <div class="acciones">
+                {d.url
+                  ? <a class="btn btn-1" href={d.url} target="_blank" rel="noopener">Abrir la demo <Fragment set:html={flecha} /></a>
+                  : <span class="pronto">Próximamente</span>}
+                <a class="btn btn-2" href={whatsappUrl} target="_blank" rel="noopener">Quiero algo así</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .vidriera{--ease-out:cubic-bezier(.23,1,.32,1);display:grid;grid-template-columns:300px minmax(0,1fr);gap:56px;align-items:start}
+
+  /* Lista */
+  .lista{display:flex;flex-direction:column;gap:28px;position:sticky;top:96px}
+  .grupo{display:flex;flex-direction:column;gap:4px}
+  .servicio{margin:0 0 6px;font:500 13px var(--mono);color:var(--texto-2)}
+  .opcion{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 16px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--texto-2);font:inherit;text-align:left;cursor:pointer;
+    transition:background-color .15s ease, border-color .15s ease, color .15s ease, transform .16s var(--ease-out)}
+  .opcion:active{transform:scale(.98)}
+  .textos{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .nombre{font-size:18px;font-weight:600;letter-spacing:-.01em;color:inherit}
+  .rubro{font-size:14px;color:var(--texto-2)}
+  .opcion[aria-pressed="true"]{background:var(--tinta-3);border-color:var(--uva);color:var(--texto)}
+  @media (hover:hover) and (pointer:fine){ .opcion:hover{color:var(--texto);background:var(--tinta-2)} .opcion[aria-pressed="true"]:hover{background:var(--tinta-3)} }
+  .vivo{display:inline-flex;align-items:center;gap:7px;font:500 12px var(--mono);color:var(--texto);white-space:nowrap}
+  .vivo i{width:7px;height:7px;border-radius:50%;background:var(--uva)}
+
+  /* Escenario */
+  .demo{display:flex;flex-direction:column;gap:32px}
+  .demo[hidden]{display:none}
+  .demo.entra{animation:entra .24s var(--ease-out)}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}}
+  .marco{border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:var(--tinta-2)}
+  .barra-nav{height:34px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--linea)}
+  .luces{display:flex;gap:6px}
+  .luces i{width:8px;height:8px;border-radius:50%;background:var(--linea)}
+  .url{flex:1;min-width:0;height:20px;border-radius:6px;background:var(--tinta);font:500 11px/20px var(--mono);color:var(--texto-2);padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pantalla{aspect-ratio:16/10;background:var(--tinta)}
+  .pantalla img{width:100%;height:100%;object-fit:cover;object-position:50% 0%}
+  /* La captura se recorre sola, de arriba a abajo, y se frena al pasar el mouse */
+  .en-vista .pantalla img{animation:recorre 16s cubic-bezier(.77,0,.175,1) 1.2s infinite alternate}
+  @keyframes recorre{0%,8%{object-position:50% 0%}92%,100%{object-position:50% 100%}}
+  @media (hover:hover){ .pantalla:hover img{animation-play-state:paused} }
+
+  .info{display:flex;flex-direction:column;gap:12px}
+  .pregunta{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.1;font-weight:300;letter-spacing:-.03em;color:var(--texto);text-wrap:balance}
+  .titulo{margin:6px 0 0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .titulo span{font-weight:400;color:var(--texto-2);font-size:16px;margin-left:6px}
+  .resuelve{margin:0;color:var(--texto-2);font-size:17px;line-height:1.6;max-width:600px}
+  .acciones{margin-top:12px}
+  .btn:active{transform:scale(.97)}
+  .pronto{display:inline-flex;align-items:center;height:52px;padding:0 6px;font:500 13px var(--mono);color:var(--texto-2)}
+
+  @media (max-width:900px){
+    .vidriera{grid-template-columns:minmax(0,1fr);gap:28px}
+    .lista{position:static;flex-direction:row;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r));padding-inline:var(--gutter-l) var(--gutter-r);scrollbar-width:none}
+    .lista::-webkit-scrollbar{display:none}
+    .grupo{display:contents}
+    .servicio{display:none}
+    .opcion{width:auto;flex:0 0 auto;min-height:56px;scroll-snap-align:start;border-color:var(--linea)}
+    .rubro{font-size:13px}
+    .nombre{font-size:16px;white-space:nowrap}
+    .rubro{white-space:nowrap}
+  }
+  @media (max-width:600px){
+    .pantalla{aspect-ratio:4/5}
+    .acciones .btn{flex:1 1 100%}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .en-vista .pantalla img{animation:none}
+    .demo.entra{animation:none}
+    .opcion:active,.btn:active{transform:none}
+  }
+</style>
+
+<script>
+  const seccion = document.getElementById('demos');
+  if (seccion) {
+    const botones = Array.from(seccion.querySelectorAll<HTMLButtonElement>('[data-elegir]'));
+    const paneles = Array.from(seccion.querySelectorAll<HTMLElement>('[data-demo]'));
+    const elegir = (n: number) => {
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.elegir) === n)));
+      paneles.forEach((p) => {
+        const sale = Number(p.dataset.demo) !== n;
+        if (!sale && p.hidden) { p.classList.remove('entra'); void p.offsetWidth; p.classList.add('entra'); }
+        p.hidden = sale;
+      });
+    };
+    botones.forEach((b) => b.addEventListener('click', () => {
+      elegir(Number(b.dataset.elegir));
+      b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }));
+    // El recorrido de la captura solo corre cuando la sección está en pantalla
+    const escenario = seccion.querySelector('.escenario');
+    if (escenario && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => escenario.classList.toggle('en-vista', e.isIntersecting)).observe(escenario);
+    }
+  }
+</script>
