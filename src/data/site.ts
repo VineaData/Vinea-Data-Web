@@ -45,7 +45,7 @@ type Demo = {
   servicio: string; nombre: string; rubro: string; pregunta: string; resuelve: string;
   url: string; captura: string; alt: string;
   // La otra cara: lo que ve el dueño o el que trabaja en la calle. Se muestra con dos pestañas.
-  otra?: { etiquetaCliente: string; etiqueta: string; captura: string; alt: string };
+  otra?: { etiquetaCliente: string; etiqueta: string; captura: string; alt: string; url: string; abrir: string };
 };
 
 export const demos: Demo[] = [
@@ -65,7 +65,7 @@ export const demos: Demo[] = [
     rubro: 'Fotógrafo en Mendoza',
     pregunta: '¿Tenés fotos de casamientos para ver?',
     resuelve: 'Un portfolio con una cámara 3D que te lleva a cada tipo de trabajo y termina en un pedido de sesión por WhatsApp.',
-    url: '',
+    url: 'https://demo-marcos-romo-vinea-data.vercel.app',
     captura: '/demos/marcos.webp',
     alt: 'Portada del portfolio de Marcos Romo con una cámara de fotos en 3D',
   },
@@ -82,6 +82,8 @@ export const demos: Demo[] = [
       etiquetaCliente: 'Lo que ve el socio',
       etiqueta: 'Lo que ves vos',
       captura: '/demos/gimnasio-dueno.webp',
+      url: 'https://demo-pulso-gym-vinea-data.vercel.app/panel',
+      abrir: 'Abrir el panel del dueño',
       alt: 'Panel del dueño de Pulso Gym con los socios a cobrar, las clases de hoy con su cupo y lo cobrado por semana',
     },
   },
@@ -98,6 +100,8 @@ export const demos: Demo[] = [
       etiquetaCliente: 'Lo que ve el que reserva',
       etiqueta: 'Lo que ves vos',
       captura: '/demos/coworking-dueno.webp',
+      url: 'https://demo-coworking-nodo-vinea-data.vercel.app/panel',
+      abrir: 'Abrir el panel del dueño',
       alt: 'Panel del dueño de Nodo con las salas de hoy y las reservas que esperan el pago',
     },
   },
@@ -114,6 +118,8 @@ export const demos: Demo[] = [
       etiquetaCliente: 'La oficina',
       etiqueta: 'El celu del chofer',
       captura: '/demos/distribuidora-chofer.webp',
+      url: 'https://demo-distribuidora-andina-vinea-data.vercel.app/chofer',
+      abrir: 'Abrir el celu del chofer',
       alt: 'Tres pantallas del celular del chofer de Distribuidora Andina: la ruta del día, qué cobrar y el botón Entregado',
     },
   },
@@ -130,6 +136,8 @@ export const demos: Demo[] = [
       etiquetaCliente: 'La oficina',
       etiqueta: 'El celu del guardia',
       captura: '/demos/minero-guardia.webp',
+      url: 'https://demo-piedra-alta-vinea-data.vercel.app/guardia',
+      abrir: 'Abrir el celu del guardia',
       alt: 'Tres pantallas del celular del guardia de Piedra Alta: busca por patente o DNI y le sale si entra, entra con aviso o no entra',
     },
   },
