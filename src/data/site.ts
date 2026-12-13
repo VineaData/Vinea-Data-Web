@@ -91,7 +91,7 @@ export const demos: Demo[] = [
     rubro: 'Coworking',
     pregunta: '¿Está libre la sala grande el jueves a la tarde?',
     resuelve: 'Las salas libres de hoy a la vista. Reservás por hora, pagás en el momento y dos personas nunca agarran la misma sala.',
-    url: '',
+    url: 'https://demo-coworking-nodo-vinea-data.vercel.app',
     captura: '/demos/coworking.webp',
     alt: 'Web del coworking Nodo con la grilla de salas libres de hoy',
     otra: {
@@ -107,7 +107,7 @@ export const demos: Demo[] = [
     rubro: 'Distribuidora de alimentos',
     pregunta: '¿Por dónde anda el camión con mi pedido?',
     resuelve: 'Un mapa con los camiones moviéndose, los pedidos del día y el stock. Sabés dónde está cada entrega sin llamar al chofer.',
-    url: '',
+    url: 'https://demo-distribuidora-andina-vinea-data.vercel.app',
     captura: '/demos/distribuidora.webp',
     alt: 'Panel de la Distribuidora Andina con el mapa de camiones y los pedidos del día',
     otra: {
