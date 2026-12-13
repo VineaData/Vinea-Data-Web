@@ -149,3 +149,18 @@ test('Distribuidora Andina y Nodo están publicados', () => {
 test('Piedra Alta está publicado', () => {
   assert.equal(demos.find((d) => d.nombre === 'Piedra Alta').url, 'https://demo-piedra-alta-vinea-data.vercel.app');
 });
+
+test('cada demo con otra cara trae el link para abrirla en vivo, colgado de la misma demo', () => {
+  const conOtra = demos.filter((d) => d.otra);
+  assert.equal(conOtra.length, 4);
+  for (const d of conOtra) {
+    assert.ok(d.otra.url.startsWith(d.url), `${d.nombre}: el link de la otra cara tiene que ser de la misma demo`);
+    assert.notEqual(d.otra.url, d.url, `${d.nombre}: la otra cara tiene que abrir otra pantalla`);
+    assert.ok(d.otra.abrir.trim(), `${d.nombre}: falta el texto del botón de la otra cara`);
+    assert.ok(enHtml(d.otra.abrir), `falta el botón "${d.otra.abrir}" en la página`);
+    const link = (seccion.match(/<a[^>]*>/g) ?? []).find((a) => a.includes(`href="${d.otra.url}"`));
+    assert.ok(link, `falta el link a ${d.otra.url}`);
+    assert.ok(link.includes('data-vista="1"') && link.includes('hidden'), `${d.nombre}: el link de la otra cara empieza oculto y sale con su pestaña`);
+    assert.ok((seccion.match(/<a[^>]*>/g) ?? []).some((a) => a.includes(`href="${d.url}"`) && a.includes('data-vista="0"')), `${d.nombre}: el link de la cara principal es de la vista 0`);
+  }
+});
