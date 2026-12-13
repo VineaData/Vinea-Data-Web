@@ -48,8 +48,9 @@ test('los textos de las demos no están escritos a mano en el componente', () =>
 });
 
 test('la lista usa botones reales con aria-pressed, uno por demo', () => {
-  const botones = seccion.match(/<button[^>]*aria-pressed="(true|false)"/g) ?? [];
+  const botones = (seccion.match(/<button[^>]*>/g) ?? []).filter((b) => b.includes('data-elegir'));
   assert.equal(botones.length, demos.length);
+  assert.ok(botones.every((b) => /aria-pressed="(true|false)"/.test(b)));
   assert.equal(botones.filter((b) => b.includes('aria-pressed="true"')).length, 1);
 });
 
@@ -94,4 +95,37 @@ test('las automatizaciones usan las marcas de sus diseños aprobados', () => {
   const stock = demos.find((d) => d.captura === '/demos/stock.webp');
   assert.equal(stock.rubro, 'Distribuidora');
   assert.match(stock.alt, /Distribuidora Andina/);
+});
+
+// Las dos caras (pedido de Emanuel, 13 dic): lo que ve el cliente y lo que ve el dueño.
+const conOtra = demos.filter((d) => d.otra);
+
+test('suscripciones y paneles muestran su otra cara aprobada', () => {
+  const otra = (captura) => demos.find((d) => d.captura === captura)?.otra;
+  assert.equal(otra('/demos/gimnasio.webp')?.captura, '/demos/gimnasio-dueno.webp');
+  assert.equal(otra('/demos/coworking.webp')?.captura, '/demos/coworking-dueno.webp');
+  assert.equal(otra('/demos/distribuidora.webp')?.captura, '/demos/distribuidora-chofer.webp');
+  assert.equal(otra('/demos/minero.webp')?.captura, '/demos/minero-guardia.webp');
+  for (const d of conOtra) {
+    for (const campo of ['etiquetaCliente', 'etiqueta', 'captura', 'alt']) {
+      assert.ok(String(d.otra[campo] ?? '').trim(), `${d.nombre}: falta otra.${campo}`);
+    }
+    assert.ok(existsSync(new URL(`../public${d.otra.captura}`, import.meta.url)), `no existe public${d.otra.captura}`);
+  }
+});
+
+test('cada demo con otra cara tiene dos botones con aria-pressed y arranca en la del cliente', () => {
+  assert.equal(conOtra.length, 4, 'gimnasio, coworking, distribuidora y minero');
+  const caras = (seccion.match(/<button[^>]*data-cara[^>]*>/g) ?? []);
+  assert.equal(caras.length, conOtra.length * 2);
+  assert.equal(caras.filter((b) => b.includes('aria-pressed="true"')).length, conOtra.length);
+  assert.equal(caras.filter((b) => /data-cara="0"/.test(b) && b.includes('aria-pressed="true"')).length, conOtra.length);
+  for (const d of conOtra) {
+    assert.ok(enHtml(d.otra.etiqueta), `falta la pestaña ${d.otra.etiqueta}`);
+    assert.ok(enHtml(d.otra.alt), `falta el alt de ${d.otra.captura}`);
+    assert.ok(!componente.includes(d.otra.etiqueta), `"${d.otra.etiqueta}" está en Demos.astro`);
+  }
+  const vistas = seccion.match(/<div[^>]*data-vista="1"[^>]*>/g) ?? [];
+  assert.equal(vistas.length, conOtra.length);
+  assert.ok(vistas.every((v) => /\shidden/.test(v)), 'la otra cara arranca oculta');
 });
