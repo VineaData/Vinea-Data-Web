@@ -123,7 +123,7 @@ export const demos: Demo[] = [
     rubro: 'Proveedor minero',
     pregunta: '¿A quién se le vence el apto médico este mes?',
     resuelve: 'Los papeles de la gente y de los camiones, ordenados por fecha de vencimiento. Nadie rebota en la barrera de la mina.',
-    url: '',
+    url: 'https://demo-piedra-alta-vinea-data.vercel.app',
     captura: '/demos/minero.webp',
     alt: 'Panel de Piedra Alta con los vencimientos de papeles en forma de pozo',
     otra: {
