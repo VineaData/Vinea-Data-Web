@@ -75,7 +75,7 @@ export const demos: Demo[] = [
     rubro: 'Gimnasio',
     pregunta: 'Profe, ¿hay lugar en spinning a las 18?',
     resuelve: 'Los socios ven los cupos y reservan la clase en dos toques. La cuota se paga online y el dueño ve quién debe.',
-    url: '',
+    url: 'https://demo-pulso-gym-vinea-data.vercel.app',
     captura: '/demos/gimnasio.webp',
     alt: 'Web del gimnasio Pulso con las clases de hoy y los cupos libres',
     otra: {
