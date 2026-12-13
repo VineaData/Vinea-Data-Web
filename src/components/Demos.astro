@@ -62,8 +62,9 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
               <p class="resuelve">{d.resuelve}</p>
               <div class="acciones">
                 {d.url
-                  ? <a class="btn btn-1" href={d.url} target="_blank" rel="noopener">Abrir la demo <Fragment set:html={flecha} /></a>
+                  ? <a class="btn btn-1" data-vista="0" href={d.url} target="_blank" rel="noopener">Abrir la demo <Fragment set:html={flecha} /></a>
                   : <span class="pronto">Próximamente</span>}
+                {d.otra && d.otra.url && <a class="btn btn-1" data-vista="1" href={d.otra.url} target="_blank" rel="noopener" hidden>{d.otra.abrir} <Fragment set:html={flecha} /></a>}
                 <a class="btn btn-2" href={whatsappUrl} target="_blank" rel="noopener">Quiero algo así</a>
               </div>
             </div>
@@ -124,6 +125,7 @@ const flecha = '<svg class="flecha" viewBox="0 0 24 24" fill="none" stroke="curr
   .titulo span{font-weight:400;color:var(--texto-2);font-size:16px;margin-left:6px}
   .resuelve{margin:0;color:var(--texto-2);font-size:17px;line-height:1.6;max-width:600px}
   .acciones{margin-top:12px}
+  .acciones [hidden]{display:none}
   .btn:active{transform:scale(.97)}
   .pronto{display:inline-flex;align-items:center;height:52px;padding:0 6px;font:500 13px var(--mono);color:var(--texto-2)}
 
