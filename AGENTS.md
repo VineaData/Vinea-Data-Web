@@ -26,6 +26,7 @@ Tono: rioplatense, con voseo, directo, sin jerga técnica para el cliente. Habla
 - Respetar `prefers-reduced-motion`: toda animación nueva se apaga ahí.
 - Accesibilidad: links reales (`<a href>`), botones reales (`<button>`), `aria-label` en íconos sin texto, contraste 4.5:1.
 - Las animaciones de aparición (`.rv`) nunca dejan contenido invisible en reposo.
+- **Primero el test, después el código.** El primer commit de cada pedido trae solo la prueba o el chequeo nuevo que demuestra el pedido, y se corre para verlo fallar; recién después va el código que lo hace pasar.
 
 ## Verificación
 Comando que tiene que pasar antes de abrir un PR (es el mismo que corre el CI):
@@ -65,5 +66,6 @@ Para la revisión automática de PRs (Codex). Marcá como problema:
 - Texto de contacto o de casos escrito fuera de `src/data/site.ts`.
 - Three.js importado fuera de `Hero.astro`, o importado de forma estática.
 - Animaciones sin su versión `prefers-reduced-motion`.
+- Código nuevo sin un commit anterior que traiga su prueba.
 - Archivos tocados que no figuran en el plan del pedido (`fabrica/specs/`).
 No comentes estilo ni gustos: solo errores y reglas rotas.
